@@ -138,14 +138,18 @@ export component AppWindow inherits Window {
                     padding-right: 14px;
                     spacing: 10px;
 
-                    Rectangle {
+                    VerticalLayout {
                         width: 13px;
-                        height: 13px;
-                        border-radius: 7px;
-                        border-width: 2px;
-                        border-color: root.text-sub;
-                        background: transparent;
-                        vertical-alignment: center;
+                        alignment: center;
+
+                        Rectangle {
+                            width: 13px;
+                            height: 13px;
+                            border-radius: 7px;
+                            border-width: 2px;
+                            border-color: root.text-sub;
+                            background: transparent;
+                        }
                     }
 
                     input := TextInput {
@@ -154,8 +158,6 @@ export component AppWindow inherits Window {
                         font-size: 18px;
                         single-line: true;
                         horizontal-stretch: 1;
-                        placeholder-text: "Type here to search";
-                        placeholder-color: root.text-sub;
                         edited => {
                             root.query-changed(self.text);
                         }
@@ -166,6 +168,17 @@ export component AppWindow inherits Window {
                             self.focus();
                         }
                     }
+                }
+
+                if root.query == "" : Text {
+                    x: 37px;
+                    y: 0;
+                    width: parent.width - 51px;
+                    height: parent.height;
+                    text: "Type here to search";
+                    color: root.text-sub;
+                    font-size: 18px;
+                    vertical-alignment: center;
                 }
             }
 
@@ -198,34 +211,38 @@ export component AppWindow inherits Window {
                         padding-right: 12px;
                         spacing: 10px;
 
-                        Rectangle {
+                        VerticalLayout {
                             width: 28px;
-                            height: 28px;
-                            border-radius: 6px;
-                            background: root.tile;
-                            vertical-alignment: center;
+                            alignment: center;
 
-                            Image {
-                                x: 0;
-                                y: 0;
-                                width: parent.width;
-                                height: parent.height;
-                                source: item.icon;
-                                image-fit: contain;
-                            }
+                            Rectangle {
+                                width: 28px;
+                                height: 28px;
+                                border-radius: 6px;
+                                background: root.tile;
 
-                            Text {
-                                x: 0;
-                                y: 0;
-                                width: parent.width;
-                                height: parent.height;
-                                text: item.initial;
-                                color: root.text-main;
-                                font-size: 12px;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                visible: item.initial != "";
+                                Image {
+                                    x: 0;
+                                    y: 0;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    source: item.icon;
+                                    image-fit: contain;
+                                }
+
+                                Text {
+                                    x: 0;
+                                    y: 0;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    text: item.initial;
+                                    color: root.text-main;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    visible: item.initial != "";
+                                }
                             }
                         }
 
@@ -304,30 +321,34 @@ export component AppWindow inherits Window {
                         vertical-alignment: center;
                     }
 
-                    Rectangle {
+                    VerticalLayout {
                         width: 68px;
-                        height: 20px;
-                        border-radius: 5px;
-                        border-width: 1px;
-                        border-color: root.divider;
-                        background: transparent;
-                        vertical-alignment: center;
+                        alignment: center;
 
-                        Text {
-                            x: 0;
-                            y: 0;
-                            width: parent.width;
-                            height: parent.height;
-                            text: "Settings";
-                            color: root.text-main;
-                            font-size: 11px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
+                        Rectangle {
+                            width: 68px;
+                            height: 20px;
+                            border-radius: 5px;
+                            border-width: 1px;
+                            border-color: root.divider;
+                            background: transparent;
 
-                        TouchArea {
-                            clicked => {
-                                root.settings-open = true;
+                            Text {
+                                x: 0;
+                                y: 0;
+                                width: parent.width;
+                                height: parent.height;
+                                text: "Settings";
+                                color: root.text-main;
+                                font-size: 11px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            TouchArea {
+                                clicked => {
+                                    root.settings-open = true;
+                                }
                             }
                         }
                     }
