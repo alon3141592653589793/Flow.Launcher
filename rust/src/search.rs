@@ -1,6 +1,9 @@
+use crate::plugins::Host;
 use crate::providers;
 use crate::ResultItem;
+use std::cell::RefCell;
 use std::path::PathBuf;
+use std::rc::Rc;
 use walkdir::WalkDir;
 
 #[derive(Clone)]
@@ -10,6 +13,11 @@ pub enum Action {
     Run(String),
     System(&'static str),
     Copy(String),
+    Plugin {
+        plugin: usize,
+        method: String,
+        parameters: Vec<serde_json::Value>,
+    },
 }
 
 struct Entry {
@@ -24,15 +32,17 @@ pub struct Engine {
     last: Vec<Action>,
     last_titles: Vec<String>,
     history: crate::history::History,
+    host: Rc<RefCell<Host>>,
 }
 
 impl Engine {
-    pub fn new() -> Self {
+    pub fn new(host: Rc<RefCell<Host>>) -> Self {
         Engine {
             entries: Vec::new(),
             last: Vec::new(),
             last_titles: Vec::new(),
             history: crate::history::History::load(),
+            host,
         }
     }
 
@@ -114,6 +124,20 @@ impl Engine {
                 subtitle: hit.subtitle.as_str().into(),
             });
             actions.push(hit.action);
+        }
+
+        let plugin_hits = self.host.borrow_mut().query(text.trim());
+        for hit in plugin_hits {
+            titles.push(hit.title.clone());
+            items.push(ResultItem {
+                title: hit.title.as_str().into(),
+                subtitle: hit.subtitle.as_str().into(),
+            });
+            actions.push(Action::Plugin {
+                plugin: hit.plugin,
+                method: hit.method,
+                parameters: hit.parameters,
+            });
         }
 
         let mut scored: Vec<(i32, usize)> = Vec::new();

@@ -4,6 +4,7 @@ mod history;
 mod hotkey;
 mod import;
 mod launch;
+mod plugins;
 mod providers;
 mod search;
 mod settings;
@@ -20,9 +21,18 @@ fn main() -> Result<(), slint::PlatformError> {
     let limit = settings.max_results;
 
     ui.set_dark_mode(settings.dark());
-    ui.set_status_text(settings.status_line().into());
 
-    let engine = Rc::new(RefCell::new(search::Engine::new()));
+    let host = Rc::new(RefCell::new(plugins::Host::new()));
+    host.borrow_mut().load();
+    let plugin_count = host.borrow().names().len();
+    let status = if plugin_count > 0 {
+        format!("{}  \u{00b7}  {} Flow plugins", settings.status_line(), plugin_count)
+    } else {
+        settings.status_line()
+    };
+    ui.set_status_text(status.into());
+
+    let engine = Rc::new(RefCell::new(search::Engine::new(host.clone())));
     engine.borrow_mut().prime();
 
     let mut initial = engine.borrow_mut().query("");
@@ -46,6 +56,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.on_accept_selected({
         let weak = ui.as_weak();
         let engine = engine.clone();
+        let host = host.clone();
         move || {
             let ui = match weak.upgrade() {
                 Some(ui) => ui,
@@ -55,7 +66,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let action = engine.borrow().target_at(index);
             if let Some(action) = action {
                 engine.borrow_mut().record(index);
-                launch::run(&action);
+                launch::run(&action, &host);
                 let _ = ui.hide();
             }
         }
