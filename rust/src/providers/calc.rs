@@ -25,6 +25,7 @@ pub fn query(text: &str) -> Vec<ProviderHit> {
         title: formatted.clone(),
         subtitle: format!("Calculator \u{00b7} {} \u{00b7} Enter copies the result", expression),
         action: Action::Copy(formatted),
+        source: "Calculator",
     }]
 }
 
