@@ -1,4 +1,4 @@
-import { GlassSettingsPanel } from "glass_settings.slint";
+import { SettingsWindow } from "settings_window.slint";
 
 export struct ResultItem {
     title: string,
@@ -35,10 +35,22 @@ export component AppWindow inherits Window {
     in-out property <int> glass-highlight: 65;
     in-out property <bool> settings-open: false;
 
+    // Settings window fields.
+    in-out property <string> theme: "dark";
+    in-out property <int> max-results: 8;
+    in property <string> hotkey-text;
+    in property <[string]> plugin-names;
+    in property <string> data-folder;
+    in property <string> version-text;
+    in property <string> imported-from;
+    in-out property <string> plugin-dir;
+    in-out property <bool> rank-history: true;
+    in-out property <int> history-size: 500;
+
     callback query-changed(string);
     callback accept-selected();
     callback dismiss();
-    callback glass-changed();
+    callback settings-changed();
 
     property <color> field-color: root.glass-on
         ? (root.dark-mode ? #FFFFFF1F : #FFFFFF99)
@@ -153,20 +165,30 @@ export component AppWindow inherits Window {
                 self.focus();
             }
 
-            GlassSettingsPanel {
+            SettingsWindow {
                 x: 10px;
                 y: 10px;
                 width: parent.width - 20px;
                 height: parent.height - 20px;
+                dark: root.dark-mode;
+                hotkey: root.hotkey-text;
+                max-results <=> root.max-results;
+                theme <=> root.theme;
                 mode <=> root.glass-mode;
                 tint <=> root.glass-tint;
                 tint-opacity <=> root.glass-tint-opacity;
                 frost <=> root.glass-frost;
                 highlight <=> root.glass-highlight;
                 radius <=> root.glass-radius;
-                dark: root.dark-mode;
+                plugins: root.plugin-names;
+                data-folder: root.data-folder;
+                version-text: root.version-text;
+                imported-from: root.imported-from;
+                plugin-dir <=> root.plugin-dir;
+                rank-history <=> root.rank-history;
+                history-size <=> root.history-size;
                 changed => {
-                    root.glass-changed();
+                    root.settings-changed();
                 }
                 closed => {
                     root.settings-open = false;
@@ -188,7 +210,7 @@ export component AppWindow inherits Window {
                 return accept;
             }
             if (root.settings-open) {
-                return accept;
+                return reject;
             }
             if (event.text == Key.DownArrow) {
                 if (root.selected < root.results.length - 1) {

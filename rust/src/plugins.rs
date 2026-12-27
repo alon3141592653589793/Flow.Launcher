@@ -63,12 +63,14 @@ impl Host {
         }
     }
 
-    pub fn load(&mut self) {
+    /// custom is the plugin folder from the Rust settings tab. Empty means
+    /// the folder is detected from APPDATA / ProgramData.
+    pub fn load(&mut self, custom: &str) {
         if self.loaded {
             return;
         }
         self.loaded = true;
-        for dir in plugin_dirs() {
+        for dir in plugin_dirs(custom) {
             let entries = match std::fs::read_dir(&dir) {
                 Ok(entries) => entries,
                 Err(_) => continue,
@@ -170,8 +172,13 @@ impl Host {
     }
 }
 
-fn plugin_dirs() -> Vec<PathBuf> {
+fn plugin_dirs(custom: &str) -> Vec<PathBuf> {
     let mut dirs = Vec::new();
+    let custom = custom.trim();
+    if !custom.is_empty() {
+        dirs.push(PathBuf::from(custom));
+        return dirs;
+    }
     if let Ok(appdata) = std::env::var("APPDATA") {
         dirs.push(PathBuf::from(appdata).join("FlowLauncher").join("Plugins"));
     }
