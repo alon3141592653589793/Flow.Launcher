@@ -32,18 +32,26 @@ pub struct Engine {
     last: Vec<Action>,
     last_titles: Vec<String>,
     history: crate::history::History,
+    rank: bool,
     host: Rc<RefCell<Host>>,
 }
 
 impl Engine {
-    pub fn new(host: Rc<RefCell<Host>>) -> Self {
+    pub fn new(host: Rc<RefCell<Host>>, rank: bool, history_size: i64) -> Self {
         Engine {
             entries: Vec::new(),
             last: Vec::new(),
             last_titles: Vec::new(),
-            history: crate::history::History::load(),
+            history: crate::history::History::load(history_size),
+            rank,
             host,
         }
+    }
+
+    /// Rust settings tab: usage ranking and how much history is kept.
+    pub fn configure(&mut self, rank: bool, history_size: i64) {
+        self.rank = rank;
+        self.history.set_limit(history_size);
     }
 
     pub fn prime(&mut self) {
@@ -142,12 +150,17 @@ impl Engine {
 
         let mut scored: Vec<(i32, usize)> = Vec::new();
         for (index, entry) in self.entries.iter().enumerate() {
+            let boost = if self.rank {
+                self.history.boost(&entry.title)
+            } else {
+                0
+            };
             if needle.is_empty() {
-                scored.push((self.history.boost(&entry.title), index));
+                scored.push((boost, index));
                 continue;
             }
             if let Some(score) = score(&entry.haystack, &needle) {
-                scored.push((score + self.history.boost(&entry.title), index));
+                scored.push((score + boost, index));
             }
         }
 

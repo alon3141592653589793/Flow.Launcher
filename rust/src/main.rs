@@ -10,11 +10,11 @@ mod providers;
 mod search;
 mod settings;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use slint::{ModelRc, VecModel};
+use slint::{ModelRc, SharedString, VecModel};
 
 /// Pushes the saved blur options into the UI and applies the native blur.
 fn paint_glass(ui: &AppWindow, config: &settings::Settings) {
@@ -37,14 +37,16 @@ fn paint_glass(ui: &AppWindow, config: &settings::Settings) {
 fn main() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
     let config = Rc::new(RefCell::new(settings::load_or_import()));
-    let limit = config.borrow().max_results;
+    let limit = Rc::new(Cell::new(config.borrow().max_results.clamp(3, 30)));
 
     ui.set_dark_mode(config.borrow().dark());
     paint_glass(&ui, &config.borrow());
 
     let host = Rc::new(RefCell::new(plugins::Host::new()));
-    host.borrow_mut().load();
-    let plugin_count = host.borrow().names().len();
+    host.borrow_mut().load(&config.borrow().plugin_dir);
+    let names = host.borrow().names();
+    let plugin_count = names.len();
+
     let status = {
         let line = config.borrow().status_line();
         if plugin_count > 0 {
@@ -55,20 +57,57 @@ fn main() -> Result<(), slint::PlatformError> {
     };
     ui.set_status_text(status.into());
 
-    let engine = Rc::new(RefCell::new(search::Engine::new(host.clone())));
+    {
+        let cfg = config.borrow();
+        ui.set_hotkey_text(cfg.hotkey.replace('+', " + ").into());
+        ui.set_max_results(limit.get() as i32);
+        ui.set_theme(cfg.theme.as_str().into());
+        ui.set_plugin_dir(cfg.plugin_dir.as_str().into());
+        ui.set_rank_history(cfg.rank_history);
+        ui.set_history_size(cfg.history_size.clamp(0, 2000) as i32);
+        let origin = if cfg.imported_from.is_empty() {
+            "RustLauncher defaults".to_string()
+        } else {
+            format!("Imported from {}", cfg.imported_from)
+        };
+        ui.set_imported_from(origin.into());
+    }
+
+    let plugin_names: Vec<SharedString> = names.iter().map(|name| SharedString::from(name.as_str())).collect();
+    ui.set_plugin_names(ModelRc::new(VecModel::from(plugin_names)));
+    ui.set_data_folder(
+        settings::data_dir()
+            .map(|dir| dir.to_string_lossy().to_string())
+            .unwrap_or_else(|| "no data folder".to_string())
+            .into(),
+    );
+    ui.set_version_text(
+        format!(
+            "RustLauncher {}  \u{00b7}  Rust port of Flow Launcher",
+            env!("CARGO_PKG_VERSION")
+        )
+        .into(),
+    );
+
+    let engine = Rc::new(RefCell::new(search::Engine::new(
+        host.clone(),
+        config.borrow().rank_history,
+        config.borrow().history_size,
+    )));
     engine.borrow_mut().prime();
 
     let mut initial = engine.borrow_mut().query("");
-    initial.truncate(limit);
+    initial.truncate(limit.get());
     ui.set_results(ModelRc::new(VecModel::from(initial)));
     ui.set_selected(0);
 
     ui.on_query_changed({
         let weak = ui.as_weak();
         let engine = engine.clone();
+        let limit = limit.clone();
         move |text| {
             let mut items = engine.borrow_mut().query(text.as_str());
-            items.truncate(limit);
+            items.truncate(limit.get());
             if let Some(ui) = weak.upgrade() {
                 ui.set_results(ModelRc::new(VecModel::from(items)));
                 ui.set_selected(0);
@@ -96,7 +135,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     ui.on_dismiss({
-        let weak = ui.as_weak();
+        let weak = ui.as_ui();
         move || {
             if let Some(ui) = weak.upgrade() {
                 let _ = ui.hide();
@@ -104,24 +143,35 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
-    // Blur panel: every change is saved and re-applied straight away.
-    ui.on_glass_changed({
+    // Settings window: every change is saved and re-applied straight away.
+    ui.on_settings_changed({
         let weak = ui.as_weak();
         let config = config.clone();
+        let limit = limit.clone();
+        let engine = engine.clone();
         move || {
             let ui = match weak.upgrade() {
                 Some(ui) => ui,
                 None => return,
             };
             let mut next = config.borrow().clone();
+            next.theme = ui.get_theme().to_string();
+            next.max_results = ui.get_max_results().clamp(3, 30) as usize;
             next.blur = ui.get_glass_mode().to_string();
             next.glass_tint = ui.get_glass_tint() as i64;
             next.glass_tint_opacity = ui.get_glass_tint_opacity() as i64;
             next.glass_frost = ui.get_glass_frost() as i64;
             next.glass_highlight = ui.get_glass_highlight() as i64;
             next.glass_radius = ui.get_glass_radius() as i64;
+            next.plugin_dir = ui.get_plugin_dir().trim().to_string();
+            next.rank_history = ui.get_rank_history();
+            next.history_size = ui.get_history_size().clamp(0, 2000) as i64;
+
             settings::save(&next);
             *config.borrow_mut() = next.clone();
+            limit.set(next.max_results);
+            engine.borrow_mut().configure(next.rank_history, next.history_size);
+            ui.set_dark_mode(next.dark());
             paint_glass(&ui, &next);
         }
     });
