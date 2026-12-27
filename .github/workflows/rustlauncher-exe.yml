@@ -1,4 +1,4 @@
-name: Windows .exe release
+name: RustLauncher release
 
 on:
   workflow_dispatch:
@@ -59,7 +59,7 @@ jobs:
           set -e
           test -n "$TAG" || TAG="v0.1.0-test"
           gh release create "$TAG" \
-            --title "RustFlow $TAG" \
+            --title "RustLauncher $TAG" \
             --notes "Automated Windows build from commit ${{ github.sha }}." \
-            Output/Packages/RustFlow-Portable.zip \
-            Output/Packages/RustFlow-*.exe
+            Output/Packages/RustLauncher-Portable.zip \
+            Output/Packages/RustLauncher-*.exe

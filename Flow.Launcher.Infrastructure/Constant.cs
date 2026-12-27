@@ -7,8 +7,8 @@ namespace Flow.Launcher.Infrastructure
     public static class Constant
     {
         public const string FlowLauncher = "Flow.Launcher";
-        public const string FlowLauncherFullName = "Flow Launcher";
-        public const string ProductId = "RustFlow";
+        public const string FlowLauncherFullName = "RustLauncher";
+        public const string ProductId = "RustLauncher";
         public const string Plugins = "Plugins";
         public const string PluginMetadataFileName = "plugin.json";
 
@@ -21,7 +21,7 @@ namespace Flow.Launcher.Infrastructure
         public static readonly string RootDirectory = Directory.GetParent(ApplicationDirectory).ToString();
         
         public static readonly string PreinstalledDirectory = Path.Combine(ProgramDirectory, Plugins);
-        public const string IssuesUrl = "https://github.com/Flow-Launcher/Flow.Launcher/issues";
+        public const string IssuesUrl = "https://github.com/alon3141592653589793/Flow.Launcher/issues";
         public static readonly string Version = FileVersionInfo.GetVersionInfo(Assembly.Location.NonNull()).ProductVersion;
         public static readonly string Dev = "Dev";
         public const string Documentation = "https://flowlauncher.com/docs/#/usage-tips";
@@ -43,7 +43,7 @@ namespace Flow.Launcher.Infrastructure
 
         public static readonly string QueryTextBoxIconImagePath = $"{ProgramDirectory}\\Images\\mainsearch.svg";
 
-        public const string DefaultTheme = "RustFlow";
+        public const string DefaultTheme = "RustLauncher";
 
         public const string Light = "Light";
         public const string Dark = "Dark";
@@ -56,7 +56,7 @@ namespace Flow.Launcher.Infrastructure
 
         public const string Website = "https://flowlauncher.com";
         public const string SponsorPage = "https://github.com/sponsors/Flow-Launcher";
-        public const string GitHub = "https://github.com/Flow-Launcher/Flow.Launcher";
+        public const string GitHub = "https://github.com/alon3141592653589793/Flow.Launcher";
         public const string Docs = "https://flowlauncher.com/docs";
 
         public const string SystemLanguageCode = "system";

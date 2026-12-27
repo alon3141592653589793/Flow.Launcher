@@ -37,7 +37,7 @@ namespace Flow.Launcher.Helper
         /// Suffix to the channel name.
         /// </summary>
         private const string ChannelNameSuffix = "SingeInstanceIPCChannel";
-        private const string InstanceMutexName = "RustFlow_Unique_Application_Mutex";
+        private const string InstanceMutexName = "RustLauncher_Unique_Application_Mutex";
 
         /// <summary>
         /// Application mutex.

@@ -5,6 +5,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Themes/Base.xaml" />
     </ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="BasicSystemAccentColor" Color="#E6480F" />
     <Thickness x:Key="ResultMargin">0 0 0 8</Thickness>
     <Style
         x:Key="ItemGlyph"
@@ -41,7 +42,9 @@
     <Style
         x:Key="PendingLineStyle"
         BasedOn="{StaticResource BasePendingLineStyle}"
-        TargetType="{x:Type Line}" />
+        TargetType="{x:Type Line}">
+        <Setter Property="Stroke" Value="#E6480F" />
+    </Style>
 
     <!--  Item Style  -->
     <Style

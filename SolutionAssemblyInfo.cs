@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 #if DEBUG
@@ -10,9 +10,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("Release build, https://github.com/Flow-Launcher/Flow.Launcher")]
 #endif
 
-[assembly: AssemblyTitle("Flow Launcher")]
-[assembly: AssemblyCompany("Flow Launcher")]
-[assembly: AssemblyProduct("Flow Launcher")]
+[assembly: AssemblyTitle("RustLauncher")]
+[assembly: AssemblyCompany("RustLauncher")]
+[assembly: AssemblyProduct("RustLauncher")]
 [assembly: AssemblyCopyright("The MIT License (MIT)")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
