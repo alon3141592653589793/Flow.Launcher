@@ -7,7 +7,7 @@ export component AppWindow inherits Window {
     title: "RustLauncher";
     no-frame: true;
     always-on-top: true;
-    background: #1B1310;
+    background: root.dark-mode ? #1B1310 : #F7F3F0;
     width: 720px;
     height: 600px;
     default-font-family: "Segoe UI";
@@ -17,6 +17,7 @@ export component AppWindow inherits Window {
     in property <[ResultItem]> results;
     in-out property <int> selected: 0;
     in-out property <string> status-text;
+    in property <bool> dark-mode: true;
 
     callback query-changed(string);
     callback accept-selected();
@@ -31,15 +32,15 @@ export component AppWindow inherits Window {
                 height: 48px;
                 border-radius: 6px;
                 border-width: 1px;
-                border-color: #3A2A22;
-                background: #241A16;
+                border-color: root.dark-mode ? #3A2A22 : #E4E0DD;
+                background: root.dark-mode ? #241A16 : #FFFFFF;
 
                 TextInput {
                     x: 14px;
                     width: parent.width - 28px;
                     height: parent.height;
                     text <=> root.query;
-                    color: #FFFFFF;
+                    color: root.dark-mode ? #FFFFFF : #221E1B;
                     font-size: 19px;
                     single-line: true;
                     edited => {
@@ -71,13 +72,13 @@ export component AppWindow inherits Window {
 
                         Text {
                             text: item.title;
-                            color: i == root.selected ? #FFFFFF : #F4EFEA;
+                            color: i == root.selected ? #FFFFFF : (root.dark-mode ? #F4EFEA : #221E1B);
                             font-size: 15px;
                             overflow: elide;
                         }
                         Text {
                             text: item.subtitle;
-                            color: i == root.selected ? #FFF1EB : #B9A79C;
+                            color: i == root.selected ? #FFF1EB : (root.dark-mode ? #B9A79C : #746963);
                             font-size: 12px;
                             overflow: elide;
                         }
@@ -87,7 +88,7 @@ export component AppWindow inherits Window {
 
             Text {
                 text: root.status-text;
-                color: #6E5B52;
+                color: root.dark-mode ? #6E5B52 : #8A807A;
                 font-size: 11px;
                 height: 14px;
             }
