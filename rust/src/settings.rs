@@ -19,6 +19,13 @@ pub struct Settings {
     pub glass_highlight: i64,
     /// Corner radius of the glass surface, in pixels.
     pub glass_radius: i64,
+    /// Rust settings tab: an explicit Flow Launcher plugin folder. Empty means
+    /// the folder is detected from APPDATA / ProgramData.
+    pub plugin_dir: String,
+    /// Rust settings tab: whether launches remembered in history push results up.
+    pub rank_history: bool,
+    /// Rust settings tab: how many launched titles history keeps.
+    pub history_size: i64,
 }
 
 impl Default for Settings {
@@ -34,6 +41,9 @@ impl Default for Settings {
             glass_frost: 35,
             glass_highlight: 65,
             glass_radius: 14,
+            plugin_dir: String::new(),
+            rank_history: true,
+            history_size: 500,
         }
     }
 }
@@ -50,7 +60,7 @@ impl Settings {
         } else {
             format!("{}  \u{00b7}  settings imported from {}", hotkey, self.imported_from)
         };
-        line.push_str("  \u{00b7}  Ctrl + , for blur options");
+        line.push_str("  \u{00b7}  Ctrl + , for settings");
         line
     }
 }
