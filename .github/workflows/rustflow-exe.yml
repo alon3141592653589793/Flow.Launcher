@@ -1,0 +1,65 @@
+name: Windows .exe release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v0.1.0-test
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      FlowVersion: 1.20.2
+      NUGET_CERT_REVOCATION_MODE: offline
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set assembly version
+        uses: vers-one/dotnet-project-version-updater@v1.8
+        with:
+          file: |
+            "**/SolutionAssemblyInfo.cs"
+          version: ${{ env.FlowVersion }}.${{ env.BUILD_NUMBER }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk
+
+      - name: Restore
+        run: nuget restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Package
+        shell: powershell
+        run: .\Scripts\post_build.ps1
+
+      - name: Show packages
+        shell: powershell
+        run: Get-ChildItem Output\Packages | Select-Object Name, Length
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -e
+          test -n "$TAG" || TAG="v0.1.0-test"
+          gh release create "$TAG" \
+            --title "RustFlow test build $TAG" \
+            --notes "Automated Windows build from commit ${{ github.sha }}." \
+            Output/Packages/Flow-Launcher-Portable.zip \
+            Output/Packages/Flow-Launcher-*.exe
