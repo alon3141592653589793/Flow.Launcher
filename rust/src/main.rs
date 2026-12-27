@@ -16,7 +16,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let engine = Rc::new(RefCell::new(search::Engine::new()));
     engine.borrow_mut().prime();
 
-    let initial = engine.borrow_mut().query("");
+    let mut initial = engine.borrow_mut().query("");
+    initial.truncate(8);
     ui.set_results(ModelRc::new(VecModel::from(initial)));
     ui.set_selected(0);
     ui.set_status_text("Ctrl + Alt + Space toggles RustLauncher".into());
@@ -25,7 +26,8 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak = ui.as_weak();
         let engine = engine.clone();
         move |text| {
-            let items = engine.borrow_mut().query(text.as_str());
+            let mut items = engine.borrow_mut().query(text.as_str());
+            items.truncate(8);
             if let Some(ui) = weak.upgrade() {
                 ui.set_results(ModelRc::new(VecModel::from(items)));
                 ui.set_selected(0);
