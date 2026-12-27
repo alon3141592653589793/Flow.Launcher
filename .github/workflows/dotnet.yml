@@ -9,6 +9,8 @@ on:
     branches:
       - dev
       - master
+    paths-ignore:
+      - 'bucket/**'
   pull_request:
 
 jobs:

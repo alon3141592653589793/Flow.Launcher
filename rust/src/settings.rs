@@ -36,6 +36,16 @@ impl Settings {
 }
 
 pub fn data_dir() -> Option<PathBuf> {
+    // A "data" folder next to the executable makes the build portable: everything
+    // stays with the app instead of the user profile. Scoop keeps that folder.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let portable = dir.join("data");
+            if portable.is_dir() {
+                return Some(portable);
+            }
+        }
+    }
     let base = std::env::var("APPDATA").ok()?;
     Some(PathBuf::from(base).join("RustLauncher").join("Rust"))
 }
