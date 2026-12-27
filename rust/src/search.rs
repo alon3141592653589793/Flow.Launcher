@@ -1,6 +1,8 @@
+use crate::icons;
 use crate::plugins::Host;
 use crate::providers;
 use crate::ResultItem;
+use slint::Image;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -25,6 +27,7 @@ struct Entry {
     subtitle: String,
     haystack: String,
     action: Action,
+    source: &'static str,
 }
 
 pub struct Engine {
@@ -110,11 +113,21 @@ impl Engine {
     }
 
     fn push(&mut self, title: &str, subtitle: &str, path: PathBuf) {
+        let source = if path
+            .extension()
+            .map(|ext| ext.eq_ignore_ascii_case("lnk"))
+            .unwrap_or(false)
+        {
+            "Application"
+        } else {
+            "File"
+        };
         self.entries.push(Entry {
             title: title.to_string(),
             subtitle: subtitle.to_string(),
             haystack: title.to_lowercase(),
             action: Action::Open(path),
+            source,
         });
     }
 
@@ -130,16 +143,24 @@ impl Engine {
             items.push(ResultItem {
                 title: hit.title.as_str().into(),
                 subtitle: hit.subtitle.as_str().into(),
+                source: hit.source.into(),
+                initial: initial_of(hit.source),
+                icon: Image::default(),
             });
             actions.push(hit.action);
         }
 
+        let plugin_names = self.host.borrow().names();
         let plugin_hits = self.host.borrow_mut().query(text.trim());
         for hit in plugin_hits {
+            let source = plugin_names.get(hit.plugin).cloned().unwrap_or_default();
             titles.push(hit.title.clone());
             items.push(ResultItem {
                 title: hit.title.as_str().into(),
                 subtitle: hit.subtitle.as_str().into(),
+                source: source.as_str().into(),
+                initial: initial_of(&source),
+                icon: Image::default(),
             });
             actions.push(Action::Plugin {
                 plugin: hit.plugin,
@@ -170,9 +191,16 @@ impl Engine {
         for (_, index) in scored {
             let entry = &self.entries[index];
             titles.push(entry.title.clone());
+            let icon = match &entry.action {
+                Action::Open(path) => icons::for_path(path),
+                _ => Image::default(),
+            };
             items.push(ResultItem {
                 title: entry.title.as_str().into(),
                 subtitle: entry.subtitle.as_str().into(),
+                source: entry.source.into(),
+                initial: "".into(),
+                icon,
             });
             actions.push(entry.action.clone());
         }
@@ -191,6 +219,15 @@ impl Engine {
     pub fn target_at(&self, index: usize) -> Option<Action> {
         self.last.get(index).cloned()
     }
+}
+
+/// The letter shown in the icon tile when a result has no file icon.
+fn initial_of(text: &str) -> slint::SharedString {
+    text.chars()
+        .next()
+        .map(|c| c.to_uppercase().to_string())
+        .unwrap_or_default()
+        .into()
 }
 
 fn score(haystack: &str, needle: &str) -> Option<i32> {
