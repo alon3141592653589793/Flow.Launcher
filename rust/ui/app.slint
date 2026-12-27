@@ -1,0 +1,124 @@
+export struct ResultItem {
+    title: string,
+    subtitle: string,
+}
+
+export component AppWindow inherits Window {
+    title: "RustLauncher";
+    no-frame: true;
+    always-on-top: true;
+    background: #1B1310;
+    width: 720px;
+    height: 480px;
+    default-font-family: "Segoe UI";
+    default-font-size: 14px;
+
+    in-out property <string> query;
+    in property <[ResultItem]> results;
+    in-out property <int> selected: 0;
+    in-out property <string> status-text;
+
+    callback query-changed(string);
+    callback accept-selected();
+    callback dismiss();
+
+    FocusScope {
+        VerticalLayout {
+            padding: 10px;
+            spacing: 8px;
+
+            Rectangle {
+                height: 48px;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: #3A2A22;
+                background: #241A16;
+
+                TextInput {
+                    x: 14px;
+                    width: parent.width - 28px;
+                    height: parent.height;
+                    text <=> root.query;
+                    color: #FFFFFF;
+                    font-size: 19px;
+                    vertical-alignment: center;
+                    single-line: true;
+                    edited => {
+                        root.query-changed(self.text);
+                    }
+                    accepted => {
+                        root.accept-selected();
+                    }
+                    init => {
+                        self.focus();
+                    }
+                }
+            }
+
+            ListView {
+                vertical-stretch: 1;
+                for item[i] in root.results : Rectangle {
+                    height: 58px;
+                    border-radius: 6px;
+                    background: i == root.selected ? #E6480F : transparent;
+
+                    VerticalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        padding-top: 6px;
+                        padding-bottom: 6px;
+                        spacing: 2px;
+                        vertical-alignment: center;
+
+                        Text {
+                            text: item.title;
+                            color: i == root.selected ? #FFFFFF : #F4EFEA;
+                            font-size: 15px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: item.subtitle;
+                            color: i == root.selected ? #FFF1EB : #B9A79C;
+                            font-size: 12px;
+                            overflow: elide;
+                        }
+                    }
+
+                    TouchArea {
+                        clicked => {
+                            root.selected = i;
+                            root.accept-selected();
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: root.status-text;
+                color: #6E5B52;
+                font-size: 11px;
+                height: 14px;
+            }
+        }
+
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.dismiss();
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                if (root.selected < root.results.length - 1) {
+                    root.selected += 1;
+                }
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                if (root.selected > 0) {
+                    root.selected -= 1;
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+}

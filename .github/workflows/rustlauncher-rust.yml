@@ -1,0 +1,40 @@
+name: RustLauncher Rust build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: rust-v0.1.0
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: cargo build --release --manifest-path rust/Cargo.toml
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item rust/target/release/rustlauncher.exe out/
+          Compress-Archive -Path out/* -DestinationPath RustLauncher-Rust.zip -Force
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -e
+          gh release create "$TAG" --title "RustLauncher Rust $TAG" --notes "Native Rust build. Ctrl + Alt + Space." RustLauncher-Rust.zip

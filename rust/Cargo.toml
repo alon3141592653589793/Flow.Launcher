@@ -1,0 +1,20 @@
+[package]
+name = "rustlauncher"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+slint = "1.8"
+global-hotkey = "0.6"
+open = "5"
+walkdir = "2"
+
+[build-dependencies]
+slint-build = "1.8"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
