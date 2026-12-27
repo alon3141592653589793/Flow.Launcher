@@ -1,0 +1,273 @@
+component Stepper inherits HorizontalLayout {
+    in property <string> label;
+    in-out property <int> value;
+    in property <int> step: 5;
+    in property <int> limit: 100;
+    in property <color> ink;
+    in property <color> line;
+    in property <color> chip;
+    callback changed();
+
+    height: 30px;
+    spacing: 6px;
+
+    Text {
+        text: root.label;
+        color: root.ink;
+        font-size: 12px;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+
+    Rectangle {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: root.chip;
+        border-width: 1px;
+        border-color: root.line;
+
+        Text {
+            text: "\u{2212}";
+            color: root.ink;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            clicked => {
+                root.value = Math.max(0, root.value - root.step);
+                root.changed();
+            }
+        }
+    }
+
+    Text {
+        text: root.value;
+        color: root.ink;
+        width: 40px;
+        font-size: 12px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: root.chip;
+        border-width: 1px;
+        border-color: root.line;
+
+        Text {
+            text: "+";
+            color: root.ink;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            clicked => {
+                root.value = Math.min(root.limit, root.value + root.step);
+                root.changed();
+            }
+        }
+    }
+}
+
+export component GlassSettingsPanel inherits Rectangle {
+    in-out property <string> mode: "liquid_glass";
+    in-out property <int> tint: 0;
+    in-out property <int> tint-opacity: 55;
+    in-out property <int> frost: 35;
+    in-out property <int> highlight: 65;
+    in-out property <int> radius: 14;
+    in property <bool> dark: true;
+
+    callback changed();
+    callback closed();
+
+    property <[string]> modes: ["off", "acrylic", "mica", "liquid_glass"];
+    property <[string]> mode-labels: ["Off", "Acrylic", "Mica", "Liquid glass"];
+    property <[color]> tints: [#E9EEF5, #E6480F, #2B6CB0, #C2557A, #2A2A2E];
+    property <bool> glass: root.mode == "liquid_glass";
+    property <bool> tinted: root.mode == "liquid_glass" || root.mode == "acrylic";
+    property <color> ink: root.dark ? #F4EFEA : #221E1B;
+    property <color> ink-dim: root.dark ? #B9A79C : #746963;
+    property <color> line: root.dark ? #3A2A22 : #E4E0DD;
+    property <color> chip: root.dark ? #241A16 : #FFFFFF;
+    property <color> accent: #E6480F;
+
+    background: root.dark ? #1B1310F5 : #F7F3F0F5;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: root.line;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            Text {
+                text: "Blur & liquid glass";
+                color: root.ink;
+                font-size: 16px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: 6px;
+                background: root.chip;
+                border-width: 1px;
+                border-color: root.line;
+
+                Text {
+                    text: "\u{2715}";
+                    color: root.ink;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => {
+                        root.closed();
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: "Blur behind the window. This layers over your current theme instead of replacing it.";
+            color: root.ink-dim;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: 6px;
+
+            for m[i] in root.modes : Rectangle {
+                height: 30px;
+                horizontal-stretch: 1;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: root.mode == m ? root.accent : root.line;
+                background: root.mode == m ? root.accent : root.chip;
+
+                Text {
+                    text: root.mode-labels[i];
+                    color: root.mode == m ? #FFFFFF : root.ink;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => {
+                        root.mode = m;
+                        root.changed();
+                    }
+                }
+            }
+        }
+
+        if root.tinted : VerticalLayout {
+            spacing: 6px;
+
+            Text {
+                text: "Glass tint";
+                color: root.ink;
+                font-size: 12px;
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+
+                for c[i] in root.tints : Rectangle {
+                    width: 38px;
+                    height: 26px;
+                    border-radius: 6px;
+                    background: c;
+                    border-width: root.tint == i ? 2px : 1px;
+                    border-color: root.tint == i ? root.accent : root.line;
+
+                    TouchArea {
+                        clicked => {
+                            root.tint = i;
+                            root.changed();
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: transparent;
+                }
+            }
+        }
+
+        if root.glass : VerticalLayout {
+            spacing: 8px;
+
+            Stepper {
+                label: "Tint strength";
+                value <=> root.tint-opacity;
+                ink: root.ink;
+                line: root.line;
+                chip: root.chip;
+                changed => {
+                    root.changed();
+                }
+            }
+
+            Stepper {
+                label: "Blur frost";
+                value <=> root.frost;
+                ink: root.ink;
+                line: root.line;
+                chip: root.chip;
+                changed => {
+                    root.changed();
+                }
+            }
+
+            Stepper {
+                label: "Edge highlight";
+                value <=> root.highlight;
+                ink: root.ink;
+                line: root.line;
+                chip: root.chip;
+                changed => {
+                    root.changed();
+                }
+            }
+
+            Stepper {
+                label: "Corner radius";
+                value <=> root.radius;
+                step: 2;
+                limit: 30;
+                ink: root.ink;
+                line: root.line;
+                chip: root.chip;
+                changed => {
+                    root.changed();
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+
+        Text {
+            text: "Ctrl + , opens this panel. Every change is saved to settings.json.";
+            color: root.ink-dim;
+            font-size: 11px;
+        }
+    }
+}

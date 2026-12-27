@@ -7,6 +7,18 @@ pub struct Settings {
     pub theme: String,
     pub max_results: usize,
     pub imported_from: String,
+    /// Blur behind the window: "off", "acrylic", "mica" or "liquid_glass".
+    pub blur: String,
+    /// Index into glass::TINTS.
+    pub glass_tint: i64,
+    /// 0-100 strength of the tint painted over the blur.
+    pub glass_tint_opacity: i64,
+    /// 0-100 alpha handed to the Windows acrylic blur.
+    pub glass_frost: i64,
+    /// 0-100 strength of the specular highlight and edge.
+    pub glass_highlight: i64,
+    /// Corner radius of the glass surface, in pixels.
+    pub glass_radius: i64,
 }
 
 impl Default for Settings {
@@ -16,6 +28,12 @@ impl Default for Settings {
             theme: "dark".to_string(),
             max_results: 8,
             imported_from: String::new(),
+            blur: "liquid_glass".to_string(),
+            glass_tint: 0,
+            glass_tint_opacity: 55,
+            glass_frost: 35,
+            glass_highlight: 65,
+            glass_radius: 14,
         }
     }
 }
@@ -27,11 +45,13 @@ impl Settings {
 
     pub fn status_line(&self) -> String {
         let hotkey = self.hotkey.replace('+', " + ");
-        if self.imported_from.is_empty() {
+        let mut line = if self.imported_from.is_empty() {
             format!("{} toggles RustLauncher", hotkey)
         } else {
-            format!("{}  ·  settings imported from {}", hotkey, self.imported_from)
-        }
+            format!("{}  \u{00b7}  settings imported from {}", hotkey, self.imported_from)
+        };
+        line.push_str("  \u{00b7}  Ctrl + , for blur options");
+        line
     }
 }
 

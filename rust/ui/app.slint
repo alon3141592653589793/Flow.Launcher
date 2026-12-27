@@ -1,3 +1,5 @@
+import { GlassSettingsPanel } from "glass_settings.slint";
+
 export struct ResultItem {
     title: string,
     subtitle: string,
@@ -7,7 +9,7 @@ export component AppWindow inherits Window {
     title: "RustLauncher";
     no-frame: true;
     always-on-top: true;
-    background: root.dark-mode ? #1B1310 : #F7F3F0;
+    background: root.glass-on ? transparent : (root.dark-mode ? #1B1310 : #F7F3F0);
     width: 720px;
     height: 600px;
     default-font-family: "Segoe UI";
@@ -19,11 +21,63 @@ export component AppWindow inherits Window {
     in-out property <string> status-text;
     in property <bool> dark-mode: true;
 
+    // Blur options. These are painted over the current theme, not a theme.
+    in-out property <bool> glass-on: false;
+    in property <color> glass-base: transparent;
+    in property <color> glass-scrim: transparent;
+    in property <color> glass-sheen: transparent;
+    in property <color> glass-edge: transparent;
+    in-out property <int> glass-radius: 14;
+    in-out property <string> glass-mode: "liquid_glass";
+    in-out property <int> glass-tint: 0;
+    in-out property <int> glass-tint-opacity: 55;
+    in-out property <int> glass-frost: 35;
+    in-out property <int> glass-highlight: 65;
+    in-out property <bool> settings-open: false;
+
     callback query-changed(string);
     callback accept-selected();
     callback dismiss();
+    callback glass-changed();
+
+    property <color> field-color: root.glass-on
+        ? (root.dark-mode ? #FFFFFF1F : #FFFFFF99)
+        : (root.dark-mode ? #241A16 : #FFFFFF);
 
     FocusScope {
+        // The glass surface sits under the content.
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            visible: root.glass-on;
+            background: root.glass-base;
+            border-radius: root.glass-radius * 1px;
+            border-width: 1px;
+            border-color: root.glass-edge;
+        }
+
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            visible: root.glass-on;
+            background: root.glass-scrim;
+            border-radius: root.glass-radius * 1px;
+        }
+
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            visible: root.glass-on;
+            background: @linear-gradient(165deg, root.glass-sheen 0%, transparent 58%);
+            border-radius: root.glass-radius * 1px;
+        }
+
         VerticalLayout {
             padding: 10px;
             spacing: 8px;
@@ -32,8 +86,8 @@ export component AppWindow inherits Window {
                 height: 48px;
                 border-radius: 6px;
                 border-width: 1px;
-                border-color: root.dark-mode ? #3A2A22 : #E4E0DD;
-                background: root.dark-mode ? #241A16 : #FFFFFF;
+                border-color: root.glass-on ? root.glass-edge : (root.dark-mode ? #3A2A22 : #E4E0DD);
+                background: root.field-color;
 
                 TextInput {
                     x: 14px;
@@ -94,9 +148,46 @@ export component AppWindow inherits Window {
             }
         }
 
+        if root.settings-open : FocusScope {
+            init => {
+                self.focus();
+            }
+
+            GlassSettingsPanel {
+                x: 10px;
+                y: 10px;
+                width: parent.width - 20px;
+                height: parent.height - 20px;
+                mode <=> root.glass-mode;
+                tint <=> root.glass-tint;
+                tint-opacity <=> root.glass-tint-opacity;
+                frost <=> root.glass-frost;
+                highlight <=> root.glass-highlight;
+                radius <=> root.glass-radius;
+                dark: root.dark-mode;
+                changed => {
+                    root.glass-changed();
+                }
+                closed => {
+                    root.settings-open = false;
+                }
+            }
+        }
+
         key-pressed(event) => {
             if (event.text == Key.Escape) {
-                root.dismiss();
+                if (root.settings-open) {
+                    root.settings-open = false;
+                } else {
+                    root.dismiss();
+                }
+                return accept;
+            }
+            if (event.modifiers.control && event.text == ",") {
+                root.settings-open = !root.settings-open;
+                return accept;
+            }
+            if (root.settings-open) {
                 return accept;
             }
             if (event.text == Key.DownArrow) {
