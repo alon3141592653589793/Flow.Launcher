@@ -4,6 +4,8 @@ pub struct ProviderHit {
     pub title: String,
     pub subtitle: String,
     pub action: Action,
+    /// Shown on the right of the row, like Flow Launcher's plugin name.
+    pub source: &'static str,
 }
 
 mod calc;
@@ -23,6 +25,7 @@ pub fn query(text: &str) -> Vec<ProviderHit> {
                 title: format!("Run: {}", command),
                 subtitle: "Execute with cmd".to_string(),
                 action: Action::Run(command.to_string()),
+                source: "Command",
             }];
         }
     }
