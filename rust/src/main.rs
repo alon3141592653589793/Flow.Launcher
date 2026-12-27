@@ -97,12 +97,17 @@ fn main() -> Result<(), slint::PlatformError> {
         config.borrow().rank_history,
         config.borrow().history_size,
     )));
-    engine.borrow_mut().prime();
-
-    let mut initial = engine.borrow_mut().query("");
-    initial.truncate(limit.get());
-    ui.set_results(ModelRc::new(VecModel::from(initial)));
+    // Flow Launcher opens with an empty box. The index is built once the window is up, so a
+    // cold disk never delays the window appearing.
+    let empty: Vec<ResultItem> = Vec::new();
+    ui.set_results(ModelRc::new(VecModel::from(empty)));
     ui.set_selected(0);
+    {
+        let engine = engine.clone();
+        slint::Timer::single_shot(Duration::from_millis(50), move || {
+            engine.borrow_mut().prime();
+        });
+    }
 
     ui.on_query_changed({
         let weak = ui.as_weak();
@@ -179,6 +184,10 @@ fn main() -> Result<(), slint::PlatformError> {
             paint_glass(&ui, &next);
         }
     });
+
+    // Show the window with the caret in the box before the event loop starts.
+    let _ = ui.show();
+    ui.invoke_focus_input();
 
     let _hotkeys = hotkey::install(&config.borrow().hotkey);
 
