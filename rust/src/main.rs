@@ -1,8 +1,10 @@
 slint::include_modules!();
 
+mod history;
 mod hotkey;
 mod import;
 mod launch;
+mod providers;
 mod search;
 mod settings;
 
@@ -50,7 +52,9 @@ fn main() -> Result<(), slint::PlatformError> {
                 None => return,
             };
             let index = ui.get_selected().max(0) as usize;
-            if let Some(action) = engine.borrow().target_at(index) {
+            let action = engine.borrow().target_at(index);
+            if let Some(action) = action {
+                engine.borrow_mut().record(index);
                 launch::run(&action);
                 let _ = ui.hide();
             }

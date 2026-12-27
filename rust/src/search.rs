@@ -1,3 +1,4 @@
+use crate::providers;
 use crate::ResultItem;
 use std::path::PathBuf;
 use walkdir::WalkDir;
@@ -5,6 +6,10 @@ use walkdir::WalkDir;
 #[derive(Clone)]
 pub enum Action {
     Open(PathBuf),
+    Url(String),
+    Run(String),
+    System(&'static str),
+    Copy(String),
 }
 
 struct Entry {
@@ -17,6 +22,8 @@ struct Entry {
 pub struct Engine {
     entries: Vec<Entry>,
     last: Vec<Action>,
+    last_titles: Vec<String>,
+    history: crate::history::History,
 }
 
 impl Engine {
@@ -24,6 +31,8 @@ impl Engine {
         Engine {
             entries: Vec::new(),
             last: Vec::new(),
+            last_titles: Vec::new(),
+            history: crate::history::History::load(),
         }
     }
 
@@ -93,38 +102,53 @@ impl Engine {
 
     pub fn query(&mut self, text: &str) -> Vec<ResultItem> {
         let needle = text.trim().to_lowercase();
-        let mut scored: Vec<(i32, usize)> = Vec::new();
 
+        let mut items: Vec<ResultItem> = Vec::new();
+        let mut actions: Vec<Action> = Vec::new();
+        let mut titles: Vec<String> = Vec::new();
+
+        for hit in providers::query(text.trim()) {
+            titles.push(hit.title.clone());
+            items.push(ResultItem {
+                title: hit.title.as_str().into(),
+                subtitle: hit.subtitle.as_str().into(),
+            });
+            actions.push(hit.action);
+        }
+
+        let mut scored: Vec<(i32, usize)> = Vec::new();
         for (index, entry) in self.entries.iter().enumerate() {
             if needle.is_empty() {
-                scored.push((0, index));
+                scored.push((self.history.boost(&entry.title), index));
                 continue;
             }
             if let Some(score) = score(&entry.haystack, &needle) {
-                scored.push((score, index));
+                scored.push((score + self.history.boost(&entry.title), index));
             }
         }
 
         scored.sort_by(|a, b| b.0.cmp(&a.0));
         scored.truncate(12);
 
-        let actions: Vec<Action> = scored
-            .iter()
-            .map(|(_, index)| self.entries[*index].action.clone())
-            .collect();
-        let items: Vec<ResultItem> = scored
-            .iter()
-            .map(|(_, index)| {
-                let entry = &self.entries[*index];
-                ResultItem {
-                    title: entry.title.as_str().into(),
-                    subtitle: entry.subtitle.as_str().into(),
-                }
-            })
-            .collect();
+        for (_, index) in scored {
+            let entry = &self.entries[index];
+            titles.push(entry.title.clone());
+            items.push(ResultItem {
+                title: entry.title.as_str().into(),
+                subtitle: entry.subtitle.as_str().into(),
+            });
+            actions.push(entry.action.clone());
+        }
 
         self.last = actions;
+        self.last_titles = titles;
         items
+    }
+
+    pub fn record(&mut self, index: usize) {
+        if let Some(title) = self.last_titles.get(index).cloned() {
+            self.history.record(&title);
+        }
     }
 
     pub fn target_at(&self, index: usize) -> Option<Action> {

@@ -35,14 +35,13 @@ impl Settings {
     }
 }
 
-fn path() -> Option<PathBuf> {
+pub fn data_dir() -> Option<PathBuf> {
     let base = std::env::var("APPDATA").ok()?;
-    Some(
-        PathBuf::from(base)
-            .join("RustLauncher")
-            .join("Rust")
-            .join("settings.json"),
-    )
+    Some(PathBuf::from(base).join("RustLauncher").join("Rust"))
+}
+
+fn path() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("settings.json"))
 }
 
 pub fn save(settings: &Settings) {
