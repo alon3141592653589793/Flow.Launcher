@@ -31,6 +31,7 @@ pub fn query(text: &str) -> Vec<ProviderHit> {
                 title: command.title.to_string(),
                 subtitle: command.subtitle.to_string(),
                 action: Action::System(command.action),
+                source: "System",
             });
         }
     }
