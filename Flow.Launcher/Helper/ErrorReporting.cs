@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -57,7 +57,7 @@ public static class ErrorReporting
         var info =
             $"""
 
-             Flow Launcher version: {Constant.Version}
+             RustLauncher version: {Constant.Version}
              OS Version: {ExceptionFormatter.GetWindowsFullVersionFromRegistry()}
              IntPtr Length: {IntPtr.Size}
              x64: {Environment.Is64BitOperatingSystem}

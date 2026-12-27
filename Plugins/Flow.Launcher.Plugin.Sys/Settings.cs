@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 
 namespace Flow.Launcher.Plugin.Sys;
@@ -77,8 +77,8 @@ public class Settings : BaseModel
         },
         new()
         {
-            Key = "Restart Flow Launcher",
-            Keyword = "Restart Flow Launcher"
+            Key = "Restart RustLauncher",
+            Keyword = "Restart RustLauncher"
         },
         new()
         {
@@ -102,13 +102,13 @@ public class Settings : BaseModel
         },
         new()
         {
-            Key = "Flow Launcher Tips",
-            Keyword = "Flow Launcher Tips"
+            Key = "RustLauncher Tips",
+            Keyword = "RustLauncher Tips"
         },
         new()
         {
-            Key = "Flow Launcher UserData Folder",
-            Keyword = "Flow Launcher UserData Folder"
+            Key = "RustLauncher UserData Folder",
+            Keyword = "RustLauncher UserData Folder"
         },
         new()
         {
@@ -117,8 +117,8 @@ public class Settings : BaseModel
         },
         new()
         {
-            Key = "Set Flow Launcher Theme",
-            Keyword = "Set Flow Launcher Theme"
+            Key = "Set RustLauncher Theme",
+            Keyword = "Set RustLauncher Theme"
         }
     ];
 

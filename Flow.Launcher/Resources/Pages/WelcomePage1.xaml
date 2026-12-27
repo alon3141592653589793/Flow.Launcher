@@ -1,4 +1,4 @@
-﻿<ui:Page
+<ui:Page
     x:Class="Flow.Launcher.Resources.Pages.WelcomePage1"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -133,7 +133,7 @@
                             Foreground="White"
                             Opacity="0"
                             Style="{DynamicResource StyleImageFadeInText}">
-                            Flow Launcher
+                            RustLauncher
                         </TextBlock>
                     </Canvas>
                 </StackPanel>

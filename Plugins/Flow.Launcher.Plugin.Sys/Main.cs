@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -33,15 +33,15 @@ namespace Flow.Launcher.Plugin.Sys
             {"Open Recycle Bin", "flowlauncher_plugin_sys_openrecyclebin_cmd"},
             {"Exit", "flowlauncher_plugin_sys_exit_cmd"},
             {"Save Settings", "flowlauncher_plugin_sys_save_all_settings_cmd"},
-            {"Restart Flow Launcher", "flowlauncher_plugin_sys_restart_cmd"},
+            {"Restart RustLauncher", "flowlauncher_plugin_sys_restart_cmd"},
             {"Settings", "flowlauncher_plugin_sys_setting_cmd"},
             {"Reload Plugin Data", "flowlauncher_plugin_sys_reload_plugin_data_cmd"},
             {"Check For Update", "flowlauncher_plugin_sys_check_for_update_cmd"},
             {"Open Log Location", "flowlauncher_plugin_sys_open_log_location_cmd"},
-            {"Flow Launcher Tips", "flowlauncher_plugin_sys_open_docs_tips_cmd"},
-            {"Flow Launcher UserData Folder", "flowlauncher_plugin_sys_open_userdata_location_cmd"},
+            {"RustLauncher Tips", "flowlauncher_plugin_sys_open_docs_tips_cmd"},
+            {"RustLauncher UserData Folder", "flowlauncher_plugin_sys_open_userdata_location_cmd"},
             {"Toggle Game Mode", "flowlauncher_plugin_sys_toggle_game_mode_cmd"},
-            {"Set Flow Launcher Theme", "flowlauncher_plugin_sys_theme_selector_cmd"}
+            {"Set RustLauncher Theme", "flowlauncher_plugin_sys_theme_selector_cmd"}
         };
         private readonly Dictionary<string, string> KeywordDescriptionMappings = [];
 
@@ -516,7 +516,7 @@ namespace Flow.Launcher.Plugin.Sys
                 new Result
                 {
                     Glyph = new GlyphInfo (FontFamily:"/Resources/#Segoe Fluent Icons", Glyph:"\xe72c"),
-                    Title = "Restart Flow Launcher",
+                    Title = "Restart RustLauncher",
                     IcoPath = "Images\\app.png",
                     Action = c =>
                     {
@@ -581,7 +581,7 @@ namespace Flow.Launcher.Plugin.Sys
                 },
                 new Result
                 {
-                    Title = "Flow Launcher Tips",
+                    Title = "RustLauncher Tips",
                     Glyph = new GlyphInfo (FontFamily:"/Resources/#Segoe Fluent Icons", Glyph:"\xe897"),
                     IcoPath = "Images\\app.png",
                     CopyText = Documentation,
@@ -594,7 +594,7 @@ namespace Flow.Launcher.Plugin.Sys
                 },
                 new Result
                 {
-                    Title = "Flow Launcher UserData Folder",
+                    Title = "RustLauncher UserData Folder",
                     Glyph = new GlyphInfo (FontFamily:"/Resources/#Segoe Fluent Icons", Glyph:"\xf12b"),
                     IcoPath = "Images\\app.png",
                     CopyText = Context.API.GetDataDirectory(),
@@ -618,7 +618,7 @@ namespace Flow.Launcher.Plugin.Sys
                 },
                 new Result
                 {
-                    Title = "Set Flow Launcher Theme",
+                    Title = "Set RustLauncher Theme",
                     IcoPath = "Images\\app.png",
                     Glyph = new GlyphInfo (FontFamily:"/Resources/#Segoe Fluent Icons", Glyph:"\ue790"),
                     Action = c =>
