@@ -177,7 +177,7 @@ impl Engine {
                 0
             };
             if needle.is_empty() {
-                scored.push((boost, index));
+                // Flow Launcher opens with an empty box, not a listing of the whole index.
                 continue;
             }
             if let Some(score) = score(&entry.haystack, &needle) {
