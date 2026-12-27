@@ -627,6 +627,40 @@ export component SettingsWindow inherits Rectangle {
                         }
 
                         Text {
+                            text: "Credits";
+                            color: root.ink;
+                            font-size: 12px;
+                        }
+
+                        Text {
+                            text: "RustLauncher is a Rust port of Flow Launcher by the Flow Launcher project and its contributors. Original work (c) 2019 Flow-Launcher, (c) 2015 Wox contributors, released under the MIT license.";
+                            color: root.ink-dim;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: "github.com/flow-launcher/flow.launcher  -  github.com/alon3141592653589793/Flow.Launcher";
+                            color: root.ink-dim;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: "Plugins are loaded unmodified from Flow Launcher's own plugin folder over its JSON-RPC protocol. Themes, query syntax and settings follow Flow Launcher's conventions. Full attribution in CREDITS.md next to this source.";
+                            color: root.ink-dim;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: "MIT licensed, the same terms as the original. UI toolkit Slint keeps its own license.";
+                            color: root.ink-dim;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
                             text: "Portable: keep a data folder next to RustLauncher.exe and settings, history and plugins stay with the app.";
                             color: root.ink-dim;
                             font-size: 11px;
