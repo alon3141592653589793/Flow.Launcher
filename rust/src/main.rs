@@ -135,7 +135,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     ui.on_dismiss({
-        let weak = ui.as_ui();
+        let weak = ui.as_weak();
         move || {
             if let Some(ui) = weak.upgrade() {
                 let _ = ui.hide();
