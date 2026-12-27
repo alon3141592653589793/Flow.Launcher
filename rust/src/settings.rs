@@ -35,7 +35,7 @@ impl Default for Settings {
             theme: "dark".to_string(),
             max_results: 8,
             imported_from: String::new(),
-            blur: "liquid_glass".to_string(),
+            blur: "off".to_string(),
             glass_tint: 0,
             glass_tint_opacity: 55,
             glass_frost: 35,
@@ -98,7 +98,20 @@ pub fn save(settings: &Settings) {
 pub fn load_or_import() -> Settings {
     if let Some(path) = path() {
         if let Ok(text) = std::fs::read_to_string(&path) {
-            if let Ok(settings) = serde_json::from_str::<Settings>(&text) {
+            if let Ok(mut settings) = serde_json::from_str::<Settings>(&text) {
+                // Earlier builds shipped the liquid glass surface as the default. An untouched
+                // default now means "no blur", so the window matches Flow Launcher until the
+                // user picks a blur themselves.
+                if settings.blur == "liquid_glass"
+                    && settings.glass_tint == 0
+                    && settings.glass_tint_opacity == 55
+                    && settings.glass_frost == 35
+                    && settings.glass_highlight == 65
+                    && settings.glass_radius == 14
+                {
+                    settings.blur = "off".to_string();
+                    save(&settings);
+                }
                 return settings;
             }
         }
