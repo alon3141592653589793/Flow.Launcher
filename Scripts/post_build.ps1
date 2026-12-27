@@ -74,7 +74,7 @@ function Pack-Squirrel-Installer ($path, $version, $output) {
     # dotnet pack is not used because ran into issues, need to test installation and starting up if to use it.
     nuget pack $spec -Version $version -BasePath $input -OutputDirectory $output -Properties Configuration=Release
 
-    $nupkg = "$output\FlowLauncher.$version.nupkg"
+    $nupkg = "$output\RustFlow.$version.nupkg"
     Write-Host "nupkg path: $nupkg"
     $icon = "$path\Flow.Launcher\Resources\app.ico"
     Write-Host "icon: $icon"
@@ -88,7 +88,7 @@ function Pack-Squirrel-Installer ($path, $version, $output) {
     Move-Item $temp\* $output -Force
     Remove-Item $temp
 
-    $file = "$output\Flow-Launcher-Setup.exe"
+    $file = "$output\RustFlow-Setup.exe"
     Write-Host "Filename: $file"
 
     Move-Item "$output\Setup.exe" $file -Force
@@ -108,9 +108,9 @@ function Publish-Self-Contained ($p) {
 
 function Publish-Portable ($outputLocation, $version) {
 
-    & $outputLocation\Flow-Launcher-Setup.exe --silent | Out-Null
-    mkdir "$env:LocalAppData\FlowLauncher\app-$version\UserData"
-    Compress-Archive -Path $env:LocalAppData\FlowLauncher -DestinationPath $outputLocation\Flow-Launcher-Portable.zip
+    & $outputLocation\RustFlow-Setup.exe --silent | Out-Null
+    mkdir "$env:LocalAppData\RustFlow\app-$version\UserData"
+    Compress-Archive -Path $env:LocalAppData\RustFlow -DestinationPath $outputLocation\RustFlow-Portable.zip
 }
 
 function Main {

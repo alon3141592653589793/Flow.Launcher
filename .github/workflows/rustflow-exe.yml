@@ -59,7 +59,7 @@ jobs:
           set -e
           test -n "$TAG" || TAG="v0.1.0-test"
           gh release create "$TAG" \
-            --title "RustFlow test build $TAG" \
+            --title "RustFlow $TAG" \
             --notes "Automated Windows build from commit ${{ github.sha }}." \
-            Output/Packages/Flow-Launcher-Portable.zip \
-            Output/Packages/Flow-Launcher-*.exe
+            Output/Packages/RustFlow-Portable.zip \
+            Output/Packages/RustFlow-*.exe

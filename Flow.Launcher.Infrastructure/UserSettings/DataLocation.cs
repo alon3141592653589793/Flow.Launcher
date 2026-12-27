@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 
 namespace Flow.Launcher.Infrastructure.UserSettings
@@ -8,7 +8,7 @@ namespace Flow.Launcher.Infrastructure.UserSettings
         public const string PortableFolderName = "UserData";
         public const string DeletionIndicatorFile = ".dead";
         public static readonly string PortableDataPath = Path.Combine(Constant.ProgramDirectory, PortableFolderName);
-        public static readonly string RoamingDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FlowLauncher");
+        public static readonly string RoamingDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RustFlow");
         public static string DataDirectory()
         {
             if (PortableDataLocationInUse())

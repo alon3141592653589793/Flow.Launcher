@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Security.Principal;
@@ -15,8 +15,8 @@ public class AutoStartup
     private static readonly string ClassName = nameof(AutoStartup);
 
     private const string StartupPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-    private const string LogonTaskName = $"{Constant.FlowLauncher} Startup";
-    private const string LogonTaskDesc = $"{Constant.FlowLauncher} Auto Startup";
+    private const string LogonTaskName = $"{Constant.ProductId} Startup";
+    private const string LogonTaskDesc = $"{Constant.ProductId} Auto Startup";
 
     public static void CheckIsEnabled(bool useLogonTaskForStartup)
     {
@@ -95,7 +95,7 @@ public class AutoStartup
             {
                 // Check if the action is the same as the current executable path
                 // If not, we need to unschedule and reschedule the task
-                var action = (key.GetValue(Constant.FlowLauncher) as string) ?? string.Empty;
+                var action = (key.GetValue(Constant.ProductId) as string) ?? string.Empty;
                 if (!action.Equals(Constant.ExecutablePath, StringComparison.OrdinalIgnoreCase))
                 {
                     UnscheduleRegistry();
@@ -226,14 +226,14 @@ public class AutoStartup
     private static bool UnscheduleRegistry()
     {
         using var key = Registry.CurrentUser.OpenSubKey(StartupPath, true);
-        key?.DeleteValue(Constant.FlowLauncher, false);
+        key?.DeleteValue(Constant.ProductId, false);
         return true;
     }
 
     private static bool ScheduleRegistry()
     {
         using var key = Registry.CurrentUser.OpenSubKey(StartupPath, true);
-        key?.SetValue(Constant.FlowLauncher, $"\"{Constant.ExecutablePath}\"");
+        key?.SetValue(Constant.ProductId, $"\"{Constant.ExecutablePath}\"");
         return true;
     }
 }
