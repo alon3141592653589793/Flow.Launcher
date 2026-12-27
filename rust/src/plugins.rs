@@ -53,6 +53,7 @@ impl Drop for Plugin {
 pub struct Host {
     plugins: Vec<Plugin>,
     loaded: bool,
+    custom: String,
 }
 
 impl Host {
@@ -60,12 +61,14 @@ impl Host {
         Host {
             plugins: Vec::new(),
             loaded: false,
+            custom: String::new(),
         }
     }
 
     /// custom is the plugin folder from the Rust settings tab. Empty means
     /// the folder is detected from APPDATA / ProgramData.
     pub fn load(&mut self, custom: &str) {
+        self.custom = custom.to_string();
         if self.loaded {
             return;
         }
@@ -96,7 +99,8 @@ impl Host {
         if text.is_empty() {
             return hits;
         }
-        self.load();
+        let custom = self.custom.clone();
+        self.load(&custom);
 
         for (index, plugin) in self.plugins.iter_mut().enumerate() {
             let needle = match keyword_query(&plugin.keyword, text) {
