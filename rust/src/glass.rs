@@ -19,6 +19,33 @@ fn alpha(percent: i64) -> u8 {
     ((percent.clamp(0, 100) * 255) / 100) as u8
 }
 
+/// Slint hands out the native handle as a plain value, so wrap it back into a
+/// borrowed handle that the blur crate can use.
+#[cfg(target_os = "windows")]
+struct Native(raw_window_handle::Win32WindowHandle);
+
+#[cfg(target_os = "windows")]
+impl raw_window_handle::HasWindowHandle for Native {
+    fn window_handle(
+        &self,
+    ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+        Ok(unsafe {
+            raw_window_handle::WindowHandle::borrow_raw(raw_window_handle::RawWindowHandle::Win32(
+                self.0,
+            ))
+        })
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn native(window: &Window) -> Option<Native> {
+    let handle = window.window_handle().ok()?;
+    match handle.as_raw() {
+        raw_window_handle::RawWindowHandle::Win32(win32) => Some(Native(win32)),
+        _ => None,
+    }
+}
+
 /// Applies the configured blur to the native window. Returns true only when the
 /// desktop is really blurred behind the window, so the UI can go translucent.
 pub fn apply(window: &Window, settings: &Settings) -> bool {
@@ -28,18 +55,22 @@ pub fn apply(window: &Window, settings: &Settings) -> bool {
     #[cfg(target_os = "windows")]
     {
         use window_vibrancy::{apply_acrylic, apply_mica, clear_acrylic, clear_mica};
+        let target = match native(window) {
+            Some(target) => target,
+            None => return false,
+        };
         match mode.as_str() {
             "acrylic" | "liquid_glass" => {
-                let _ = clear_mica(window);
-                apply_acrylic(window, Some((r, g, b, alpha(settings.glass_frost)))).is_ok()
+                let _ = clear_mica(&target);
+                apply_acrylic(&target, Some((r, g, b, alpha(settings.glass_frost)))).is_ok()
             }
             "mica" => {
-                let _ = clear_acrylic(window);
-                apply_mica(window, Some(settings.dark())).is_ok()
+                let _ = clear_acrylic(&target);
+                apply_mica(&target, Some(settings.dark())).is_ok()
             }
             _ => {
-                let _ = clear_acrylic(window);
-                let _ = clear_mica(window);
+                let _ = clear_acrylic(&target);
+                let _ = clear_mica(&target);
                 false
             }
         }
