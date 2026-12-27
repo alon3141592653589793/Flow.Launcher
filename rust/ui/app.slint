@@ -41,7 +41,6 @@ export component AppWindow inherits Window {
                     text <=> root.query;
                     color: #FFFFFF;
                     font-size: 19px;
-                    vertical-alignment: center;
                     single-line: true;
                     edited => {
                         root.query-changed(self.text);
@@ -55,39 +54,39 @@ export component AppWindow inherits Window {
                 }
             }
 
-            ListView {
+            Flickable {
+                id: scroller;
                 vertical-stretch: 1;
-                for item[i] in root.results : Rectangle {
-                    height: 58px;
-                    border-radius: 6px;
-                    background: i == root.selected ? #E6480F : transparent;
+                viewport-width: self.width;
+                viewport-height: root.results.length * 60px;
 
-                    VerticalLayout {
-                        padding-left: 12px;
-                        padding-right: 12px;
-                        padding-top: 6px;
-                        padding-bottom: 6px;
-                        spacing: 2px;
-                        vertical-alignment: center;
+                VerticalLayout {
+                    width: scroller.viewport-width;
+                    spacing: 2px;
 
-                        Text {
-                            text: item.title;
-                            color: i == root.selected ? #FFFFFF : #F4EFEA;
-                            font-size: 15px;
-                            overflow: elide;
-                        }
-                        Text {
-                            text: item.subtitle;
-                            color: i == root.selected ? #FFF1EB : #B9A79C;
-                            font-size: 12px;
-                            overflow: elide;
-                        }
-                    }
+                    for item[i] in root.results : Rectangle {
+                        height: 58px;
+                        border-radius: 6px;
+                        background: i == root.selected ? #E6480F : transparent;
 
-                    TouchArea {
-                        clicked => {
-                            root.selected = i;
-                            root.accept-selected();
+                        VerticalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            padding-top: 9px;
+                            spacing: 2px;
+
+                            Text {
+                                text: item.title;
+                                color: i == root.selected ? #FFFFFF : #F4EFEA;
+                                font-size: 15px;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: item.subtitle;
+                                color: i == root.selected ? #FFF1EB : #B9A79C;
+                                font-size: 12px;
+                                overflow: elide;
+                            }
                         }
                     }
                 }

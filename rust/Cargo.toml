@@ -5,13 +5,13 @@ edition = "2021"
 build = "build.rs"
 
 [dependencies]
-slint = "1.8"
+slint = "=1.8.0"
 global-hotkey = "0.6"
 open = "5"
 walkdir = "2"
 
 [build-dependencies]
-slint-build = "1.8"
+slint-build = "=1.8.0"
 
 [profile.release]
 opt-level = 3
