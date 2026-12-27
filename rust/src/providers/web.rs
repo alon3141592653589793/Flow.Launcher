@@ -24,12 +24,14 @@ pub fn query(text: &str) -> Vec<ProviderHit> {
                 title: format!("Open {}", text),
                 subtitle: "Open in your browser".to_string(),
                 action: Action::Url(text.to_string()),
+                source: "Web",
             });
         } else if looks_like_domain(text) {
             hits.push(ProviderHit {
                 title: format!("Open https://{}", text),
                 subtitle: "Open in your browser".to_string(),
                 action: Action::Url(format!("https://{}", text)),
+                source: "Web",
             });
         }
         return hits;
@@ -41,6 +43,7 @@ pub fn query(text: &str) -> Vec<ProviderHit> {
                 title: format!("{}: {}", name, rest),
                 subtitle: format!("Search {} in your browser", name),
                 action: Action::Url(format!("{}{}", base, encode(&rest))),
+                source: "Web",
             });
         }
     }
