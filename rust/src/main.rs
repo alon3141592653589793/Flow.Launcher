@@ -5,6 +5,7 @@ slint::include_modules!();
 mod glass;
 mod history;
 mod hotkey;
+mod icons;
 mod import;
 mod launch;
 mod plugins;
@@ -131,6 +132,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(action) = action {
                 engine.borrow_mut().record(index);
                 launch::run(&action, &host);
+                ui.set_query("".into());
                 let _ = ui.hide();
             }
         }
@@ -191,7 +193,12 @@ fn main() -> Result<(), slint::PlatformError> {
                 if ui.window().is_visible() {
                     let _ = ui.hide();
                 } else {
+                    // Flow Launcher opens with an empty box and the caret ready.
+                    ui.set_query("".into());
+                    ui.set_selected(0);
+                    ui.invoke_query_changed("".into());
                     let _ = ui.show();
+                    ui.invoke_focus_input();
                 }
             }
         }
