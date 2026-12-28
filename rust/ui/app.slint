@@ -3,13 +3,17 @@ export struct ResultItem {
     subtitle: string,
 }
 
+// Window metrics taken from Flow Launcher's own theme and layout files:
+// Base.xaml (query box height 48 / font 28, result row 52, window radius 5,
+// title 16px, subtitle 12px) and Darker.xaml (window #2F2F2F, selected row
+// #4d4d4d, subtitle #8f8f8f). Flow sets SizeToContent="Height", so the window
+// grows with the result list instead of being a fixed 600px tall box.
 export component AppWindow inherits Window {
     title: "RustLauncher";
     no-frame: true;
     always-on-top: true;
-    background: root.dark-mode ? #1B1310 : #F7F3F0;
+    background: root.dark-mode ? #2F2F2F : #F7F3F0;
     width: 720px;
-    height: 600px;
     default-font-family: "Segoe UI";
     default-font-size: 14px;
 
@@ -23,25 +27,26 @@ export component AppWindow inherits Window {
     callback accept-selected();
     callback dismiss();
 
+    property <length> row-height: 52px;
+    property <int> max-rows: 9;
+    property <int> shown-rows: min(root.results.length, root.max-rows);
+
     FocusScope {
         VerticalLayout {
-            padding: 10px;
-            spacing: 8px;
+            spacing: 0px;
 
+            // Query box: borderless, transparent, 48px tall, 28px text (BaseQueryBoxStyle).
             Rectangle {
                 height: 48px;
-                border-radius: 6px;
-                border-width: 1px;
-                border-color: root.dark-mode ? #3A2A22 : #E4E0DD;
-                background: root.dark-mode ? #241A16 : #FFFFFF;
+                background: transparent;
 
                 TextInput {
-                    x: 14px;
-                    width: parent.width - 28px;
+                    x: 16px;
+                    width: parent.width - 84px;
                     height: parent.height;
                     text <=> root.query;
-                    color: root.dark-mode ? #FFFFFF : #221E1B;
-                    font-size: 19px;
+                    color: root.dark-mode ? #FFFFFF : #1F1F1F;
+                    font-size: 28px;
                     single-line: true;
                     edited => {
                         root.query-changed(self.text);
@@ -55,32 +60,43 @@ export component AppWindow inherits Window {
                 }
             }
 
-            VerticalLayout {
-                vertical-stretch: 1;
-                spacing: 2px;
+            Flickable {
+                height: root.shown-rows * root.row-height;
+                viewport-height: root.results.length * root.row-height;
+                viewport-y: root.selected >= root.max-rows ? (root.selected - root.max-rows + 1) * root.row-height : 0px;
+                interactive: false;
 
-                for item[i] in root.results : Rectangle {
-                    height: 58px;
-                    border-radius: 6px;
-                    background: i == root.selected ? #E6480F : transparent;
+                VerticalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    spacing: 0px;
 
-                    VerticalLayout {
-                        padding-left: 12px;
-                        padding-right: 12px;
-                        padding-top: 9px;
-                        spacing: 2px;
+                    for item[i] in root.results : Rectangle {
+                        height: root.row-height;
+                        border-radius: 5px;
+                        background: i == root.selected
+                            ? (root.dark-mode ? #4D4D4D : #E0E0E0)
+                            : transparent;
 
-                        Text {
-                            text: item.title;
-                            color: i == root.selected ? #FFFFFF : (root.dark-mode ? #F4EFEA : #221E1B);
-                            font-size: 15px;
-                            overflow: elide;
-                        }
-                        Text {
-                            text: item.subtitle;
-                            color: i == root.selected ? #FFF1EB : (root.dark-mode ? #B9A79C : #746963);
-                            font-size: 12px;
-                            overflow: elide;
+                        VerticalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            padding-top: 7px;
+                            padding-bottom: 7px;
+                            spacing: 1px;
+
+                            Text {
+                                text: item.title;
+                                color: root.dark-mode ? #FFFFF8 : #1F1F1F;
+                                font-size: 16px;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: item.subtitle;
+                                color: root.dark-mode ? #8F8F8F : #6B6B6B;
+                                font-size: 12px;
+                                overflow: elide;
+                            }
                         }
                     }
                 }
@@ -88,9 +104,10 @@ export component AppWindow inherits Window {
 
             Text {
                 text: root.status-text;
-                color: root.dark-mode ? #6E5B52 : #8A807A;
+                color: root.dark-mode ? #8F8F8F : #8A807A;
                 font-size: 11px;
                 height: 14px;
+                x: 16px;
             }
         }
 
