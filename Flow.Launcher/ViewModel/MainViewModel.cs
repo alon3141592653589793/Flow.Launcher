@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -2323,6 +2323,8 @@ namespace Flow.Launcher.ViewModel
             // When application is exiting, we should not show the main window
             if (App.LoadingOrExiting) return;
 
+            var summonStartedAt = Environment.TickCount64;
+
             // When application is exiting, the Application.Current will be null
             Application.Current?.Dispatcher.Invoke(() =>
             {
@@ -2349,6 +2351,8 @@ namespace Flow.Launcher.ViewModel
                     }
                 }
             }, DispatcherPriority.Render);
+
+            App.API.LogInfo("Summon", $"[summon] dispatcher hop {Environment.TickCount64 - summonStartedAt} ms");
 
             // Update WPF properties
             MainWindowVisibility = Visibility.Visible;
