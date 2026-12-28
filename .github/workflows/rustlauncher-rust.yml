@@ -17,22 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read version from the tag
-        id: version
-        shell: pwsh
-        run: |
-          $tag = "${{ inputs.tag }}"
-          $version = $tag -replace '^rust-v', ''
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like rust-v0.7.1, got $tag" }
-          "value=$version" >> $env:GITHUB_OUTPUT
-
-      - name: Set the crate version
-        shell: pwsh
-        run: |
-          $version = "${{ steps.version.outputs.value }}"
-          $toml = Get-Content rust/Cargo.toml -Raw
-          $toml -replace '(?m)^version = "[^"]+"', "version = `"$version`"" | Set-Content rust/Cargo.toml -NoNewline
-
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
 
@@ -46,23 +30,6 @@ jobs:
           Copy-Item rust/target/release/rustlauncher.exe out/
           Compress-Archive -Path out/* -DestinationPath RustLauncher-Rust.zip -Force
 
-          New-Item -ItemType Directory -Force portable/data | Out-Null
-          Copy-Item rust/target/release/rustlauncher.exe portable/
-          New-Item -ItemType File -Force portable/data/.keep | Out-Null
-          Compress-Archive -Path portable/* -DestinationPath RustLauncher-Portable-Rust.zip -Force
-
-      - name: Build the installer
-        shell: pwsh
-        run: |
-          choco install innosetup --no-progress -y
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            $iscc = (Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" -Recurse | Select-Object -First 1).FullName
-          }
-          & $iscc "/DMyAppVersion=${{ steps.version.outputs.value }}" "rust/installer/rustlauncher.iss"
-          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-          Get-ChildItem out-installer | Select-Object Name, Length
-
       - name: Publish release
         shell: bash
         env:
@@ -70,37 +37,4 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -e
-          gh release create "$TAG" \
-            --title "RustLauncher Rust $TAG" \
-            --notes "Native Rust build. Ctrl + Alt + Space.
-
-          Install: run RustLauncher-Setup.exe. Running a newer setup over an existing install upgrades it in place and keeps your settings, shortcuts and autostart; a same or older setup leaves the newer install untouched.
-
-          Portable: RustLauncher-Portable-Rust.zip keeps its settings in a data folder next to the exe, and the Scoop bucket uses it." \
-            out-installer/RustLauncher-Setup.exe RustLauncher-Rust.zip RustLauncher-Portable-Rust.zip
-
-      - name: Update Scoop manifest
-        shell: pwsh
-        run: |
-          $hash = (Get-FileHash RustLauncher-Portable-Rust.zip -Algorithm SHA256).Hash.ToLower()
-          $tag = "${{ inputs.tag }}"
-          $version = $tag -replace "^rust-v", ""
-          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/RustLauncher-Portable-Rust.zip"
-          $shortcut = @("rustlauncher.exe", "RustLauncher")
-          $manifest = [ordered]@{
-            version = $version
-            description = "RustLauncher - a fast native port of Flow Launcher"
-            homepage = "https://github.com/${{ github.repository }}"
-            license = "MIT"
-            architecture = @{ "64bit" = @{ url = $url; hash = $hash } }
-            shortcuts = @(, $shortcut)
-            persist = @("data")
-          }
-          New-Item -ItemType Directory -Force bucket | Out-Null
-          $manifest | ConvertTo-Json -Depth 6 | Set-Content -Path bucket/rustlauncher.json -Encoding utf8
-          if (-not (git status --porcelain)) { Write-Host "manifest unchanged"; exit 0 }
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add bucket/rustlauncher.json
-          git commit -m "chore: scoop manifest for $tag"
-          git push
+          gh release create "$TAG" --title "RustLauncher Rust $TAG" --notes "Native Rust build. Ctrl + Alt + Space." RustLauncher-Rust.zip
