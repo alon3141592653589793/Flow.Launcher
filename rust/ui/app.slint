@@ -1,21 +1,13 @@
-import { SettingsWindow } from "settings_window.slint";
-
 export struct ResultItem {
     title: string,
     subtitle: string,
-    source: string,
-    initial: string,
-    icon: image,
 }
 
-// The window exactly as RustLauncher v0.3.3-test drew it, which is the look to build from:
-// 720x600, 10px frame, 48px search box, 58px result rows, a solid #E6480F selected row
-// and the status line at the bottom. Nothing here is new.
 export component AppWindow inherits Window {
     title: "RustLauncher";
     no-frame: true;
     always-on-top: true;
-    background: root.glass-on ? root.glass-base : (root.dark-mode ? #1B1310 : #F7F3F0);
+    background: root.dark-mode ? #1B1310 : #F7F3F0;
     width: 720px;
     height: 600px;
     default-font-family: "Segoe UI";
@@ -27,41 +19,9 @@ export component AppWindow inherits Window {
     in-out property <string> status-text;
     in property <bool> dark-mode: true;
 
-    // Blur options stay available; off means the window is the plain v0.3.3 surface.
-    in-out property <bool> glass-on: false;
-    in property <color> glass-base: transparent;
-    in property <color> glass-scrim: transparent;
-    in property <color> glass-sheen: transparent;
-    in property <color> glass-edge: transparent;
-    in-out property <int> glass-radius: 14;
-    in-out property <string> glass-mode: "off";
-    in-out property <int> glass-tint: 0;
-    in-out property <int> glass-tint-opacity: 55;
-    in-out property <int> glass-frost: 35;
-    in-out property <int> glass-highlight: 65;
-    in-out property <bool> settings-open: false;
-
-    // Settings window fields.
-    in-out property <string> theme: "Ubuntu";
-    in-out property <int> max-results: 8;
-    in property <string> hotkey-text;
-    in property <[string]> plugin-names;
-    in property <string> data-folder;
-    in property <string> version-text;
-    in property <string> imported-from;
-    in-out property <string> plugin-dir;
-    in-out property <bool> rank-history: true;
-    in-out property <int> history-size: 500;
-
     callback query-changed(string);
     callback accept-selected();
     callback dismiss();
-    callback settings-changed();
-    callback focus-input();
-
-    focus-input => {
-        input.focus();
-    }
 
     FocusScope {
         VerticalLayout {
@@ -75,7 +35,7 @@ export component AppWindow inherits Window {
                 border-color: root.dark-mode ? #3A2A22 : #E4E0DD;
                 background: root.dark-mode ? #241A16 : #FFFFFF;
 
-                input := TextInput {
+                TextInput {
                     x: 14px;
                     width: parent.width - 28px;
                     height: parent.height;
@@ -123,13 +83,6 @@ export component AppWindow inherits Window {
                             overflow: elide;
                         }
                     }
-
-                    TouchArea {
-                        clicked => {
-                            root.selected = i;
-                            root.accept-selected();
-                        }
-                    }
                 }
             }
 
@@ -141,57 +94,10 @@ export component AppWindow inherits Window {
             }
         }
 
-        if root.settings-open : FocusScope {
-            init => {
-                self.focus();
-            }
-
-            SettingsWindow {
-                x: 0;
-                y: 0;
-                width: parent.width;
-                height: parent.height;
-                dark: root.dark-mode;
-                hotkey: root.hotkey-text;
-                max-results <=> root.max-results;
-                theme <=> root.theme;
-                mode <=> root.glass-mode;
-                tint <=> root.glass-tint;
-                tint-opacity <=> root.glass-tint-opacity;
-                frost <=> root.glass-frost;
-                highlight <=> root.glass-highlight;
-                radius <=> root.glass-radius;
-                plugins: root.plugin-names;
-                data-folder: root.data-folder;
-                version-text: root.version-text;
-                imported-from: root.imported-from;
-                plugin-dir <=> root.plugin-dir;
-                rank-history <=> root.rank-history;
-                history-size <=> root.history-size;
-                changed => {
-                    root.settings-changed();
-                }
-                closed => {
-                    root.settings-open = false;
-                }
-            }
-        }
-
         key-pressed(event) => {
             if (event.text == Key.Escape) {
-                if (root.settings-open) {
-                    root.settings-open = false;
-                } else {
-                    root.dismiss();
-                }
+                root.dismiss();
                 return accept;
-            }
-            if (event.modifiers.control && event.text == ",") {
-                root.settings-open = !root.settings-open;
-                return accept;
-            }
-            if (root.settings-open) {
-                return reject;
             }
             if (event.text == Key.DownArrow) {
                 if (root.selected < root.results.length - 1) {
