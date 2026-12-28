@@ -1,12 +1,12 @@
 {
-  "version": "0.7.10",
+  "version": "0.7.11",
   "description": "RustLauncher - a fast native port of Flow Launcher",
   "homepage": "https://github.com/alon3141592653589793/Flow.Launcher",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/alon3141592653589793/Flow.Launcher/releases/download/rust-v0.7.10/RustLauncher-Portable-Rust.zip",
-      "hash": "5a7e3a8e266dbf79df5c1ba8ca975350981e7fe1f714b49db310eafb14464c45"
+      "hash": "5c1306e6d1b24fb74e810a0241bcc8f530c6398b5c21c2b8666500ac41b1a737",
+      "url": "https://github.com/alon3141592653589793/Flow.Launcher/releases/download/rust-v0.7.11/RustLauncher-Portable-Rust.zip"
     }
   },
   "shortcuts": [
