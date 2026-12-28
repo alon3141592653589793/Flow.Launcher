@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Media;
@@ -258,15 +258,17 @@ namespace Flow.Launcher
                             {
                                 if (_viewModel.MainWindowVisibilityStatus)
                                 {
-                                    // Play sound effect before activing the window
-                                    if (_settings.UseSound && !_viewModel.IsDialogJumpWindowUnderDialog())
-                                    {
-                                        SoundPlay();
-                                    }
-
                                     // Update position & Activate
                                     UpdatePosition();
                                     Activate();
+
+                                    // Play the sound after the window is up. Playing it here, before the window
+                                    // had a chance to paint, held the UI thread inside the media player and was
+                                    // what made summoning feel slow.
+                                    if (_settings.UseSound && !_viewModel.IsDialogJumpWindowUnderDialog())
+                                    {
+                                        _ = Dispatcher.BeginInvoke(SoundPlay, DispatcherPriority.Background);
+                                    }
 
                                     // Reset preview
                                     // Can't await in Dispatcher.Invoke; fire-and-forget but safely log any failure
