@@ -254,6 +254,7 @@ namespace Flow.Launcher
                 {
                     case nameof(MainViewModel.MainWindowVisibilityStatus):
                         {
+                            var summonShownAt = Environment.TickCount64;
                             Dispatcher.Invoke(() =>
                             {
                                 if (_viewModel.MainWindowVisibilityStatus)
@@ -261,6 +262,8 @@ namespace Flow.Launcher
                                     // Update position & Activate
                                     UpdatePosition();
                                     Activate();
+
+                                    App.API.LogInfo(ClassName, $"[summon] position+activate {Environment.TickCount64 - summonShownAt} ms");
 
                                     // Play the sound after the window is up. Playing it here, before the window
                                     // had a chance to paint, held the UI thread inside the media player and was
@@ -294,6 +297,8 @@ namespace Flow.Launcher
 
                                     // Update activate times
                                     _settings.ActivateTimes++;
+
+                                    App.API.LogInfo(ClassName, $"[summon] window ready {Environment.TickCount64 - summonShownAt} ms");
                                 }
                             });
                             break;
