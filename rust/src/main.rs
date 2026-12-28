@@ -3,6 +3,8 @@ slint::include_modules!();
 mod hotkey;
 mod import;
 mod launch;
+mod logging;
+mod paths;
 mod search;
 mod settings;
 
@@ -13,6 +15,8 @@ use std::time::Duration;
 use slint::{ModelRc, VecModel};
 
 fn main() -> Result<(), slint::PlatformError> {
+    logging::install();
+
     let ui = AppWindow::new()?;
     let settings = settings::load_or_import();
     let limit = settings.max_results;
