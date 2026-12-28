@@ -8,15 +8,15 @@ export struct ResultItem {
     icon: image,
 }
 
-// The window keeps Flow Launcher's shape: one search field on top, one 44px row per
-// result and a thin hint bar at the bottom. It grows and shrinks with the results
-// instead of showing a tall empty box.
+// The window is the v0.3.3-test look, unchanged: a 48px search box on top, 58px result
+// rows with a solid orange selection and a one-line status bar underneath.
 export component AppWindow inherits Window {
     title: "RustLauncher";
     no-frame: true;
     always-on-top: true;
     background: root.glass-on ? transparent : root.surface;
-    width: 700px;
+    width: 720px;
+    height: 600px;
     default-font-family: "Segoe UI";
     default-font-size: 14px;
 
@@ -26,7 +26,7 @@ export component AppWindow inherits Window {
     in property <string> status-text;
     in property <bool> dark-mode: true;
 
-    // Blur options. These are painted over the current theme, not a theme.
+    // Blur options, painted over the theme. Off by default, so the window looks unchanged.
     in-out property <bool> glass-on: false;
     in property <color> glass-base: transparent;
     in property <color> glass-scrim: transparent;
@@ -58,39 +58,19 @@ export component AppWindow inherits Window {
     callback settings-changed();
     callback focus-input();
 
-    property <bool> show-empty: root.results.length == 0 && root.query != "";
-    property <length> list-height: root.results.length == 0 ? 0px : root.results.length * 44px + (root.results.length - 1) * 1px;
-    property <length> content-height: 48px + root.list-height + (root.show-empty ? 44px : 0px) + 26px;
-    height: root.settings-open ? 640px : root.content-height;
-
-    property <color> surface: root.dark-mode ? #1B1310 : #FFFFFF;
-    property <color> accent: #E6480F;
-    property <color> text-main: root.dark-mode ? #FFFFFF : #1B1B1B;
-    property <color> text-sub: root.dark-mode ? #A9A29C : #6B625C;
-    property <color> field-color: root.dark-mode ? #2A1E19 : #F4F1EF;
-    property <color> row-selected: root.dark-mode ? #E6480F3D : #E6480F24;
-    property <color> divider: root.dark-mode ? #FFFFFF1F : #00000014;
-    property <color> tile: root.dark-mode ? #FFFFFF12 : #0000000A;
+    property <color> surface: root.dark-mode ? #1B1310 : #F7F3F0;
+    property <color> field-bg: root.dark-mode ? #241A16 : #FFFFFF;
+    property <color> field-line: root.dark-mode ? #3A2A22 : #E4E0DD;
+    property <color> text-main: root.dark-mode ? #FFFFFF : #221E1B;
+    property <color> text-sub: root.dark-mode ? #B9A79C : #746963;
+    property <color> status-ink: root.dark-mode ? #6E5B52 : #8A807A;
 
     focus-input => {
         input.focus();
     }
 
     FocusScope {
-        // Solid surface unless a blur is chosen.
-        Rectangle {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: parent.height;
-            visible: !root.glass-on;
-            background: root.surface;
-            border-radius: 10px;
-            border-width: 1px;
-            border-color: root.divider;
-        }
-
-        // Glass surface, painted over the blur.
+        // Glass surface, painted over the blur. Invisible while a blur is off.
         Rectangle {
             x: 0;
             y: 0;
@@ -124,154 +104,62 @@ export component AppWindow inherits Window {
         }
 
         VerticalLayout {
-            spacing: 0px;
-            padding: 0px;
+            padding: 10px;
+            spacing: 8px;
 
-            // Search field, like Flow Launcher's query box.
             Rectangle {
-                height: 44px;
-                border-radius: 10px;
-                background: root.field-color;
+                height: 48px;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: root.field-line;
+                background: root.field-bg;
 
-                HorizontalLayout {
-                    padding-left: 14px;
-                    padding-right: 14px;
-                    spacing: 10px;
-
-                    VerticalLayout {
-                        width: 13px;
-                        alignment: center;
-
-                        Rectangle {
-                            width: 13px;
-                            height: 13px;
-                            border-radius: 7px;
-                            border-width: 2px;
-                            border-color: root.text-sub;
-                            background: transparent;
-                        }
-                    }
-
-                    input := TextInput {
-                        text <=> root.query;
-                        color: root.text-main;
-                        font-size: 18px;
-                        single-line: true;
-                        horizontal-stretch: 1;
-                        edited => {
-                            root.query-changed(self.text);
-                        }
-                        accepted => {
-                            root.accept-selected();
-                        }
-                        init => {
-                            self.focus();
-                        }
-                    }
-                }
-
-                if root.query == "" : Text {
-                    x: 37px;
-                    y: 0;
-                    width: parent.width - 51px;
+                input := TextInput {
+                    x: 14px;
+                    width: parent.width - 28px;
                     height: parent.height;
-                    text: "Type here to search";
-                    color: root.text-sub;
-                    font-size: 18px;
-                    vertical-alignment: center;
+                    text <=> root.query;
+                    color: root.text-main;
+                    font-size: 19px;
+                    single-line: true;
+                    edited => {
+                        root.query-changed(self.text);
+                    }
+                    accepted => {
+                        root.accept-selected();
+                    }
+                    init => {
+                        self.focus();
+                    }
                 }
             }
 
-            Rectangle {
-                height: 4px;
-            }
-
-            // Results: icon, title, subtitle and the plugin on the right, like Flow Launcher.
             VerticalLayout {
-                height: root.list-height;
-                spacing: 1px;
+                vertical-stretch: 1;
+                spacing: 2px;
 
                 for item[i] in root.results : Rectangle {
-                    height: 44px;
+                    height: 58px;
                     border-radius: 6px;
-                    background: i == root.selected ? root.row-selected : transparent;
+                    background: i == root.selected ? #E6480F : transparent;
 
-                    Rectangle {
-                        x: 0;
-                        y: 12px;
-                        width: 3px;
-                        height: parent.height - 24px;
-                        border-radius: 2px;
-                        background: root.accent;
-                        visible: i == root.selected;
-                    }
-
-                    HorizontalLayout {
+                    VerticalLayout {
                         padding-left: 12px;
                         padding-right: 12px;
-                        spacing: 10px;
-
-                        VerticalLayout {
-                            width: 28px;
-                            alignment: center;
-
-                            Rectangle {
-                                width: 28px;
-                                height: 28px;
-                                border-radius: 6px;
-                                background: root.tile;
-
-                                Image {
-                                    x: 0;
-                                    y: 0;
-                                    width: parent.width;
-                                    height: parent.height;
-                                    source: item.icon;
-                                    image-fit: contain;
-                                }
-
-                                Text {
-                                    x: 0;
-                                    y: 0;
-                                    width: parent.width;
-                                    height: parent.height;
-                                    text: item.initial;
-                                    color: root.text-main;
-                                    font-size: 12px;
-                                    font-weight: 700;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                    visible: item.initial != "";
-                                }
-                            }
-                        }
-
-                        VerticalLayout {
-                            horizontal-stretch: 1;
-                            alignment: center;
-                            spacing: 0px;
-
-                            Text {
-                                text: item.title;
-                                color: root.text-main;
-                                font-size: 15px;
-                                overflow: elide;
-                            }
-
-                            Text {
-                                text: item.subtitle;
-                                color: root.text-sub;
-                                font-size: 12px;
-                                overflow: elide;
-                                visible: item.subtitle != "";
-                            }
-                        }
+                        padding-top: 9px;
+                        spacing: 2px;
 
                         Text {
-                            text: item.source;
-                            color: root.text-sub;
-                            font-size: 11px;
-                            vertical-alignment: center;
+                            text: item.title;
+                            color: i == root.selected ? #FFFFFF : (root.dark-mode ? #F4EFEA : #221E1B);
+                            font-size: 15px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: item.subtitle;
+                            color: i == root.selected ? #FFF1EB : (root.dark-mode ? #B9A79C : #746963);
+                            font-size: 12px;
+                            overflow: elide;
                         }
                     }
 
@@ -284,75 +172,11 @@ export component AppWindow inherits Window {
                 }
             }
 
-            if root.show-empty : Rectangle {
-                height: 44px;
-
-                Text {
-                    text: "No matching results";
-                    color: root.text-sub;
-                    font-size: 13px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-            }
-
-            // Hint bar: the selected result's plugin on the left, keys on the right.
-            Rectangle {
-                height: 26px;
-
-                HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 10px;
-                    spacing: 8px;
-
-                    Text {
-                        text: root.results.length > 0 && root.selected < root.results.length ? root.results[root.selected].source : root.status-text;
-                        color: root.text-sub;
-                        font-size: 11px;
-                        vertical-alignment: center;
-                        horizontal-stretch: 1;
-                        overflow: elide;
-                    }
-
-                    Text {
-                        text: "Up/Down   Enter   Esc";
-                        color: root.text-sub;
-                        font-size: 11px;
-                        vertical-alignment: center;
-                    }
-
-                    VerticalLayout {
-                        width: 68px;
-                        alignment: center;
-
-                        Rectangle {
-                            width: 68px;
-                            height: 20px;
-                            border-radius: 5px;
-                            border-width: 1px;
-                            border-color: root.divider;
-                            background: transparent;
-
-                            Text {
-                                x: 0;
-                                y: 0;
-                                width: parent.width;
-                                height: parent.height;
-                                text: "Settings";
-                                color: root.text-main;
-                                font-size: 11px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    root.settings-open = true;
-                                }
-                            }
-                        }
-                    }
-                }
+            Text {
+                text: root.status-text;
+                color: root.status-ink;
+                font-size: 11px;
+                height: 14px;
             }
         }
 
