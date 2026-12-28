@@ -1,25 +1,67 @@
+use std::collections::HashMap;
+
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 
-pub fn install(spec: &str) -> Option<GlobalHotKeyManager> {
-    let manager = GlobalHotKeyManager::new().ok()?;
-    if let Some(hotkey) = parse(spec) {
-        if manager.register(hotkey).is_ok() {
-            return Some(manager);
-        }
-    }
-    let fallback = HotKey::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space);
-    manager.register(fallback).ok()?;
-    Some(manager)
+#[derive(Clone)]
+pub enum Binding {
+    Toggle,
+    Query(String),
 }
 
-pub fn pressed() -> bool {
-    while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
-        if event.state == HotKeyState::Pressed {
-            return true;
+pub struct Manager {
+    _manager: GlobalHotKeyManager,
+    bindings: HashMap<u32, Binding>,
+}
+
+impl Manager {
+    pub fn next(&self) -> Option<Binding> {
+        while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
+            if event.state != HotKeyState::Pressed {
+                continue;
+            }
+            if let Some(binding) = self.bindings.get(&event.id) {
+                return Some(binding.clone());
+            }
+        }
+        None
+    }
+}
+
+pub fn install(toggle: &str, custom: &[(String, String)]) -> Option<Manager> {
+    let manager = GlobalHotKeyManager::new().ok()?;
+    let mut bindings: HashMap<u32, Binding> = HashMap::new();
+    let mut have_toggle = false;
+
+    if let Some(hotkey) = parse(toggle) {
+        let id = hotkey.id();
+        if manager.register(hotkey).is_ok() {
+            bindings.insert(id, Binding::Toggle);
+            have_toggle = true;
         }
     }
-    false
+
+    if !have_toggle {
+        let fallback = HotKey::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space);
+        let id = fallback.id();
+        if manager.register(fallback).is_ok() {
+            bindings.insert(id, Binding::Toggle);
+        }
+    }
+
+    for (spec, query) in custom {
+        if let Some(hotkey) = parse(spec) {
+            let id = hotkey.id();
+            if manager.register(hotkey).is_ok() {
+                bindings.insert(id, Binding::Query(query.clone()));
+            }
+        }
+    }
+
+    Some(Manager {
+        _manager: manager,
+        bindings,
+    })
 }
 
 fn parse(spec: &str) -> Option<HotKey> {
@@ -33,6 +75,7 @@ fn parse(spec: &str) -> Option<HotKey> {
             "ctrl" | "control" => modifiers |= Modifiers::CONTROL,
             "alt" => modifiers |= Modifiers::ALT,
             "shift" => modifiers |= Modifiers::SHIFT,
+            "win" | "super" | "meta" => modifiers |= Modifiers::META,
             other => {
                 code = code_for(other);
                 if code.is_none() {
