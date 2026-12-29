@@ -1157,7 +1157,7 @@ namespace Flow.Launcher.Core.Plugin
             if (string.IsNullOrEmpty(minimumAppVersion))
                 return true;
 
-            var appVersion = Version.Parse(Constant.Version);
+            var appVersion = Version.Parse(Constant.PluginCompatibilityVersion);
 
             if (!Version.TryParse(minimumAppVersion, out var minimumVersion))
             {
