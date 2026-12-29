@@ -6,7 +6,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v0.8.0
+        default: rust-v0.8.0
 
 permissions:
   contents: write
@@ -57,7 +57,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -e
-          test -n "$TAG" || TAG="v0.8.0"
+          test -n "$TAG" || TAG="rust-v0.8.0"
           gh release create "$TAG" \
             --title "RustLauncher $TAG" \
             --notes "Automated Windows build from commit ${{ github.sha }}." \
