@@ -217,10 +217,14 @@ namespace Flow.Launcher
 
                 Http.Proxy = _settings.Proxy;
 
+                var preWindowStartedAt = Environment.TickCount64;
+
                 // Initialize plugin manifest before initializing plugins so that they can use the manifest instantly
                 await API.UpdatePluginManifestAsync();
 
                 await imageLoaderTask;
+
+                API.LogInfo(ClassName, $"[startup] manifest and image loader {Environment.TickCount64 - preWindowStartedAt} ms");
 
                 _mainWindow = new MainWindow();
 
