@@ -201,7 +201,9 @@ namespace Flow.Launcher
                 Win32Helper.EnableWin32DarkMode(_settings.ColorScheme);
 
                 // Initialize language before portable clean up since it needs translations
+                var languageStartedAt = Environment.TickCount64;
                 await _internationalization.InitializeLanguageAsync();
+                API.LogInfo(ClassName, $"[startup] language init {Environment.TickCount64 - languageStartedAt} ms");
 
                 // Clean up after portability update
                 Ioc.Default.GetRequiredService<Portable>().PreStartCleanUpAfterPortabilityUpdate();
