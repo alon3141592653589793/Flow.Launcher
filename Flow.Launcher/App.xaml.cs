@@ -249,7 +249,6 @@ namespace Flow.Launcher
 
                 RegisterExitEvents();
 
-                AutoStartup();
                 AutoUpdates();
 
                 API.SaveAppAllSettings();
@@ -258,6 +257,10 @@ namespace Flow.Launcher
                 _ = API.StopwatchLogInfoAsync(ClassName, "Startup cost", async () =>
                 {
                     API.LogInfo(ClassName, "Begin plugin initialization ----------------------------------------------------");
+
+                    // Autostartup only checks the registry and the task scheduler and nothing waits on it,
+                    // so it no longer runs before the launcher is usable.
+                    AutoStartup();
 
                     AbstractPluginEnvironment.PreStartPluginExecutablePathUpdate(_settings);
 
