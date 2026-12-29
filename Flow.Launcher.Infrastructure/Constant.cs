@@ -23,6 +23,10 @@ namespace Flow.Launcher.Infrastructure
         public static readonly string PreinstalledDirectory = Path.Combine(ProgramDirectory, Plugins);
         public const string IssuesUrl = "https://github.com/alon3141592653589793/Flow.Launcher/issues";
         public static readonly string Version = FileVersionInfo.GetVersionInfo(Assembly.Location.NonNull()).ProductVersion;
+
+        // Plugins declare the upstream Flow Launcher release they need, so they are checked against
+        // this version rather than the launcher's own release number.
+        public const string PluginCompatibilityVersion = "1.20.2";
         public static readonly string Dev = "Dev";
         public const string Documentation = "https://flowlauncher.com/docs/#/usage-tips";
         public const string CrowdinProjectUrl = "https://crowdin.com/project/flow-launcher";
